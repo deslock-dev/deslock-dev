@@ -38,11 +38,11 @@ export default function CollectionCard({
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-lg font-semibold text-purple-100 transition-colors group-hover:text-white dark:text-purple-200">
+                    <h3 className="group-hover:text-primary-700 truncate text-lg font-semibold text-purple-900 transition-colors dark:text-purple-200 dark:group-hover:text-white">
                         {item.title}
                     </h3>
                     {metaInfo && (
-                        <span className="text-xs text-purple-400/60">
+                        <span className="text-xs text-purple-700 dark:text-purple-400/60">
                             {metaInfo}
                         </span>
                     )}
@@ -60,7 +60,7 @@ export default function CollectionCard({
                 {item.genre.map((g, i) => (
                     <span
                         key={i}
-                        className="rounded-md bg-purple-800/20 px-2 py-0.5 text-xs text-purple-300/70 dark:bg-purple-900/30 dark:text-purple-400/70"
+                        className="rounded-md bg-purple-800/20 px-2 py-0.5 text-xs text-purple-800 dark:bg-purple-900/30 dark:text-purple-400/70"
                     >
                         {g}
                     </span>
@@ -69,7 +69,7 @@ export default function CollectionCard({
 
             {/* Note */}
             {item.note && (
-                <p className="mt-3 text-sm leading-relaxed text-purple-300/60 italic dark:text-purple-400/50">
+                <p className="mt-3 text-sm leading-relaxed text-purple-800 italic dark:text-purple-400/50">
                     &ldquo;{item.note}&rdquo;
                 </p>
             )}

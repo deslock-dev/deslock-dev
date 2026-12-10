@@ -27,14 +27,10 @@
 
 "use client";
 
-import {
-    Mail,
-    XIcon,
-    Github,
-    Gamepad2,
-    MessageCircle,
-    BookOpen,
-} from "lucide-react";
+import type { JSX } from "react";
+
+import { BookOpen, Gamepad2, Mail, MessageCircle } from "lucide-react";
+import { GithubIcon, XLogoIcon } from "@/components/brand-icons";
 
 import Link from "next/link";
 import { ISocial } from "@/types/ISocial";
@@ -66,13 +62,13 @@ export const Footer: React.FC = () => {
                 icon = <MessageCircle size={12} />;
                 break;
             case "x":
-                icon = <XIcon size={12} />;
+                icon = <XLogoIcon size={12} />;
                 break;
             case "mail":
                 icon = <Mail size={12} />;
                 break;
             case "github":
-                icon = <Github size={12} />;
+                icon = <GithubIcon size={12} />;
                 break;
             case "steam":
                 icon = <Gamepad2 size={12} />;
@@ -93,7 +89,7 @@ export const Footer: React.FC = () => {
 
     return (
         <footer ref={ref}>
-            <div className="h-[var(--footer-size)] border-t border-zinc-800 bg-zinc-900/500 backdrop-blur">
+            <div className="border-default-200 bg-background/70 h-[var(--footer-size)] border-t backdrop-blur">
                 <div className="container m-auto flex h-full flex-row-reverse items-center px-4">
                     <div className="flex space-x-2">
                         {socials.map((s) => (
@@ -104,7 +100,7 @@ export const Footer: React.FC = () => {
                                 className="items-center"
                             >
                                 <span
-                                    className="flex h-8 w-8 items-center justify-center rounded-full border border-purple-500/30 bg-purple-900/30 text-sm text-purple-200 transition-all duration-300 hover:border-blue-400 hover:bg-purple-800/40 hover:text-white hover:shadow-[0_0_10px_rgba(59,130,246,0.3)]"
+                                    className="border-default-300 bg-content1 text-foreground hover:border-accent-blue hover:text-primary flex h-8 w-8 items-center justify-center rounded-full border text-sm transition-all duration-300 hover:shadow-[0_0_10px_rgba(59,130,246,0.3)]"
                                     aria-label={s.label}
                                 >
                                     {s.icon}

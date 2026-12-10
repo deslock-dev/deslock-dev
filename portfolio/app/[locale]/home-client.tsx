@@ -1,3 +1,30 @@
+/**
+ * File Name: home-client.tsx
+ * Author: Deslock
+ * Creation Date: 5/1/2026
+ * Description: This is the home-client.tsx
+ * Copyright (c) 2026 Deslock
+ * Version: 1.0.0
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the 'Software'), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ */
+
 "use client";
 
 import React from "react";
@@ -5,17 +32,25 @@ import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function HomeClient() {
-    const { locale } = useTranslation();
+    const { t, locale } = useTranslation();
 
     const navigation = [
-        { name: "About", href: `/${locale}/about` },
-        { name: "🎮 Games", href: `/${locale}/video-games` },
-        { name: "🎬 Anime", href: `/${locale}/anime` },
-        { name: "📖 Manga", href: `/${locale}/manga` },
-        { name: "📺 Series", href: `/${locale}/series` },
-        { name: "🎥 Films", href: `/${locale}/films` },
-        { name: "Blog", href: `/${locale}/blog` },
-        { name: "Contact", href: `/${locale}/contact` },
+        { name: t("common.about"), href: `/${locale}/about` },
+        { name: t("home.nav.games"), href: `/${locale}/video-games` },
+        { name: t("home.nav.anime"), href: `/${locale}/anime` },
+        { name: t("home.nav.manga"), href: `/${locale}/manga` },
+        { name: t("home.nav.series"), href: `/${locale}/series` },
+        { name: t("home.nav.films"), href: `/${locale}/films` },
+        { name: t("common.blog"), href: `/${locale}/blog` },
+        { name: t("common.contact"), href: `/${locale}/contact` },
+    ];
+
+    const categories = [
+        t("home.nav.games"),
+        t("home.nav.anime"),
+        t("home.nav.manga"),
+        t("home.nav.series"),
+        t("home.nav.films"),
     ];
 
     return (
@@ -24,24 +59,27 @@ export default function HomeClient() {
             <a
                 href="#main-content"
                 className="bg-primary sr-only z-50 rounded-md px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-4 focus:left-4"
-                aria-label="Skip to main content"
+                aria-label={t("home.skipToContent")}
             >
-                Skip to main content
+                {t("home.skipToContent")}
             </a>
 
             {/* Navigation */}
             <nav
                 className="animate-fade-in my-16"
                 role="navigation"
-                aria-label="Main navigation"
+                aria-label={t("home.navigationLabel")}
             >
-                <ul className="flex items-center justify-center gap-4">
+                <ul className="flex flex-wrap items-center justify-center gap-4 px-4">
                     {navigation.map((item) => (
                         <li key={item.href}>
                             <Link
                                 href={item.href}
-                                className="rounded-md px-3 py-2 text-sm text-purple-300/80 transition-all duration-500 hover:scale-110 hover:text-white focus:text-white focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-gray-950 focus:outline-none dark:text-purple-200/80"
-                                aria-label={`Navigate to ${item.name} page`}
+                                className="text-primary-700 hover:text-primary focus:text-primary focus:ring-offset-background rounded-md px-3 py-2 text-sm transition-all duration-500 hover:scale-110 focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:outline-none dark:text-purple-200/80 dark:hover:text-white dark:focus:text-white"
+                                aria-label={t("home.navigateTo").replace(
+                                    "{page}",
+                                    item.name,
+                                )}
                             >
                                 {item.name}
                             </Link>
@@ -58,7 +96,7 @@ export default function HomeClient() {
 
             {/* Main title */}
             <div id="main-content">
-                <h1 className="font-display animate-title z-10 cursor-default bg-linear-to-b from-purple-200 via-purple-400 to-blue-400 bg-clip-text text-4xl whitespace-nowrap text-transparent duration-1000 sm:text-6xl md:text-9xl">
+                <h1 className="font-display animate-title z-10 cursor-default bg-linear-to-b from-purple-400 via-purple-600 to-blue-600 bg-clip-text text-4xl whitespace-nowrap text-transparent duration-1000 sm:text-6xl md:text-9xl dark:from-purple-200 dark:via-purple-400 dark:to-blue-400">
                     Deslock
                 </h1>
             </div>
@@ -70,22 +108,26 @@ export default function HomeClient() {
 
             {/* Subtitle */}
             <div className="animate-fade-in my-16 text-center">
-                <h2 className="neon-text text-sm text-purple-300/80 dark:text-purple-200/80">
-                    Unlock Your Next Adventure{" "}
-                    <span role="img" aria-label="sparkle emoji">
+                <h2 className="neon-text text-primary-700 text-sm dark:text-purple-200/80">
+                    {t("home.tagline")}{" "}
+                    <span role="img" aria-label={t("home.sparkle")}>
                         ✨
                     </span>
                 </h2>
-                <p className="mt-4 flex items-center justify-center gap-3 text-xs text-purple-400/60">
-                    <span>🎮 Games</span>
-                    <span className="text-blue-400/40">|</span>
-                    <span>🎬 Anime</span>
-                    <span className="text-blue-400/40">|</span>
-                    <span>📖 Manga</span>
-                    <span className="text-blue-400/40">|</span>
-                    <span>📺 Series</span>
-                    <span className="text-blue-400/40">|</span>
-                    <span>🎥 Films</span>
+                <p className="text-muted mt-4 flex flex-wrap items-center justify-center gap-3 text-xs">
+                    {categories.map((label, i) => (
+                        <React.Fragment key={label}>
+                            {i > 0 && (
+                                <span
+                                    className="text-blue-500/50"
+                                    aria-hidden="true"
+                                >
+                                    |
+                                </span>
+                            )}
+                            <span>{label}</span>
+                        </React.Fragment>
+                    ))}
                 </p>
             </div>
         </main>

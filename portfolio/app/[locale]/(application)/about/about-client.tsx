@@ -14,10 +14,10 @@ export default function AboutClient() {
         <div className="space-y-6">
             {/* Hero Section */}
             <div className="text-center">
-                <h1 className="font-display bg-linear-to-r from-purple-300 via-purple-400 to-blue-400 bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+                <h1 className="font-display bg-linear-to-r from-purple-600 via-purple-600 to-blue-600 bg-clip-text text-4xl font-bold text-transparent md:text-5xl dark:from-purple-300 dark:via-purple-400 dark:to-blue-400">
                     {t("about.content.personnal_info.myname")}
                 </h1>
-                <p className="neon-text mt-2 text-lg text-purple-300/80 dark:text-purple-200/80">
+                <p className="neon-text mt-2 text-lg text-purple-800 dark:text-purple-200/80">
                     {t("about.content.personnal_info.mydesc")}
                 </p>
             </div>
@@ -28,10 +28,10 @@ export default function AboutClient() {
             {/* Main Content Grid */}
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
                 {/* Left Column - Profile */}
-                <Card className="border border-purple-500/20 bg-black/10 p-4 backdrop-blur-sm">
+                <Card className="bg-default-100/50 border border-purple-500/20 p-4 backdrop-blur-sm">
                     <CardBody>
                         {/* Bio */}
-                        <h2 className="mb-4 text-xl font-semibold text-purple-200">
+                        <h2 className="mb-4 text-xl font-semibold text-purple-900 dark:text-purple-200">
                             {t("about.content.bio.title")}
                         </h2>
                         <div className="space-y-3 px-2">
@@ -40,7 +40,7 @@ export default function AboutClient() {
                             }).map((text: string, index: number) => (
                                 <p
                                     key={index}
-                                    className="text-default-400 leading-relaxed"
+                                    className="text-muted leading-relaxed"
                                 >
                                     {text}
                                 </p>
@@ -48,7 +48,7 @@ export default function AboutClient() {
                         </div>
 
                         {/* Favorite Genres */}
-                        <h2 className="my-4 text-xl font-semibold text-purple-200">
+                        <h2 className="my-4 text-xl font-semibold text-purple-900 dark:text-purple-200">
                             {t("about.content.favorite_genres.title")}
                         </h2>
                         <div className="px-2">
@@ -56,7 +56,7 @@ export default function AboutClient() {
                         </div>
 
                         {/* Currently Experiencing */}
-                        <h2 className="my-4 text-xl font-semibold text-purple-200">
+                        <h2 className="my-4 text-xl font-semibold text-purple-900 dark:text-purple-200">
                             {t("about.content.currently.title")}
                         </h2>
                         <div className="px-2">
@@ -64,7 +64,7 @@ export default function AboutClient() {
                         </div>
 
                         {/* Gaming Platforms */}
-                        <h2 className="my-4 text-xl font-semibold text-purple-200">
+                        <h2 className="my-4 text-xl font-semibold text-purple-900 dark:text-purple-200">
                             {t("about.content.platforms.title")}
                         </h2>
                         <div className="flex flex-wrap gap-2 px-2">
@@ -73,7 +73,7 @@ export default function AboutClient() {
                             }).map((platform: string, index: number) => (
                                 <span
                                     key={index}
-                                    className="rounded-lg border border-blue-500/20 bg-blue-900/10 px-3 py-1.5 text-sm text-blue-300 dark:border-blue-400/20 dark:bg-blue-950/30 dark:text-blue-400"
+                                    className="rounded-lg border border-blue-500/20 bg-blue-900/10 px-3 py-1.5 text-sm text-blue-800 dark:border-blue-400/20 dark:bg-blue-950/30 dark:text-blue-400"
                                 >
                                     {platform}
                                 </span>
@@ -83,9 +83,9 @@ export default function AboutClient() {
                 </Card>
 
                 {/* Right Column - Top 5 */}
-                <Card className="border border-purple-500/20 bg-black/10 p-4 backdrop-blur-sm">
+                <Card className="bg-default-100/50 border border-purple-500/20 p-4 backdrop-blur-sm">
                     <CardBody>
-                        <h2 className="mb-4 text-xl font-semibold text-purple-200">
+                        <h2 className="mb-4 text-xl font-semibold text-purple-900 dark:text-purple-200">
                             {t("about.content.top_five.title")}
                         </h2>
                         <TopFive />

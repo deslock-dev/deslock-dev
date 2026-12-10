@@ -8,7 +8,7 @@ interface RatingStarsProps {
 export default function RatingStars({ rating, max = 10 }: RatingStarsProps) {
     if (rating === null || rating === undefined) {
         return (
-            <span className="text-xs italic text-purple-400/50">
+            <span className="text-xs text-purple-700 italic dark:text-purple-400/50">
                 Not rated
             </span>
         );
@@ -35,7 +35,7 @@ export default function RatingStars({ rating, max = 10 }: RatingStarsProps) {
                     </span>
                 ))}
             </div>
-            <span className="ml-1 text-xs text-purple-300/70">
+            <span className="ml-1 text-xs text-purple-800 dark:text-purple-300/70">
                 {rating}/{max}
             </span>
         </div>

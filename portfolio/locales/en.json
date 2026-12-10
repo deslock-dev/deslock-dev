@@ -73,7 +73,11 @@
             "video_games": [
                 {
                     "title": "Elden Ring",
-                    "genre": ["Action RPG", "Open World", "Souls-like"],
+                    "genre": [
+                        "Action RPG",
+                        "Open World",
+                        "Souls-like"
+                    ],
                     "status": "completed",
                     "rating": 10,
                     "platform": "PC",
@@ -81,7 +85,11 @@
                 },
                 {
                     "title": "Baldur's Gate 3",
-                    "genre": ["RPG", "Turn-Based", "Fantasy"],
+                    "genre": [
+                        "RPG",
+                        "Turn-Based",
+                        "Fantasy"
+                    ],
                     "status": "completed",
                     "rating": 10,
                     "platform": "PC",
@@ -89,7 +97,11 @@
                 },
                 {
                     "title": "The Legend of Zelda: Tears of the Kingdom",
-                    "genre": ["Action Adventure", "Open World", "Puzzle"],
+                    "genre": [
+                        "Action Adventure",
+                        "Open World",
+                        "Puzzle"
+                    ],
                     "status": "completed",
                     "rating": 9,
                     "platform": "Switch",
@@ -97,7 +109,11 @@
                 },
                 {
                     "title": "Hollow Knight: Silksong",
-                    "genre": ["Metroidvania", "Action", "Indie"],
+                    "genre": [
+                        "Metroidvania",
+                        "Action",
+                        "Indie"
+                    ],
                     "status": "playing",
                     "rating": 9,
                     "platform": "PC",
@@ -105,7 +121,11 @@
                 },
                 {
                     "title": "Final Fantasy VII Rebirth",
-                    "genre": ["JRPG", "Action", "Fantasy"],
+                    "genre": [
+                        "JRPG",
+                        "Action",
+                        "Fantasy"
+                    ],
                     "status": "completed",
                     "rating": 9,
                     "platform": "PS5",
@@ -113,7 +133,11 @@
                 },
                 {
                     "title": "Persona 6",
-                    "genre": ["JRPG", "Social Sim", "Turn-Based"],
+                    "genre": [
+                        "JRPG",
+                        "Social Sim",
+                        "Turn-Based"
+                    ],
                     "status": "playing",
                     "rating": 9,
                     "platform": "PS5",
@@ -121,7 +145,11 @@
                 },
                 {
                     "title": "Celeste",
-                    "genre": ["Platformer", "Indie", "Precision"],
+                    "genre": [
+                        "Platformer",
+                        "Indie",
+                        "Precision"
+                    ],
                     "status": "completed",
                     "rating": 9,
                     "platform": "PC",
@@ -129,7 +157,11 @@
                 },
                 {
                     "title": "Ghost of Tsushima",
-                    "genre": ["Action Adventure", "Open World", "Samurai"],
+                    "genre": [
+                        "Action Adventure",
+                        "Open World",
+                        "Samurai"
+                    ],
                     "status": "backlog",
                     "rating": null,
                     "platform": "PC",
@@ -139,7 +171,11 @@
             "anime": [
                 {
                     "title": "Frieren: Beyond Journey's End",
-                    "genre": ["Fantasy", "Adventure", "Slice of Life"],
+                    "genre": [
+                        "Fantasy",
+                        "Adventure",
+                        "Slice of Life"
+                    ],
                     "status": "completed",
                     "rating": 10,
                     "episodes": 28,
@@ -147,7 +183,11 @@
                 },
                 {
                     "title": "Attack on Titan",
-                    "genre": ["Action", "Dark Fantasy", "Thriller"],
+                    "genre": [
+                        "Action",
+                        "Dark Fantasy",
+                        "Thriller"
+                    ],
                     "status": "completed",
                     "rating": 10,
                     "episodes": 87,
@@ -155,7 +195,11 @@
                 },
                 {
                     "title": "Jujutsu Kaisen",
-                    "genre": ["Shonen", "Action", "Supernatural"],
+                    "genre": [
+                        "Shonen",
+                        "Action",
+                        "Supernatural"
+                    ],
                     "status": "completed",
                     "rating": 9,
                     "episodes": 47,
@@ -163,7 +207,11 @@
                 },
                 {
                     "title": "Vinland Saga",
-                    "genre": ["Historical", "Action", "Drama"],
+                    "genre": [
+                        "Historical",
+                        "Action",
+                        "Drama"
+                    ],
                     "status": "completed",
                     "rating": 10,
                     "episodes": 48,
@@ -171,7 +219,11 @@
                 },
                 {
                     "title": "Dandadan",
-                    "genre": ["Shonen", "Supernatural", "Comedy"],
+                    "genre": [
+                        "Shonen",
+                        "Supernatural",
+                        "Comedy"
+                    ],
                     "status": "watching",
                     "rating": 9,
                     "episodes": 12,
@@ -179,7 +231,11 @@
                 },
                 {
                     "title": "Solo Leveling",
-                    "genre": ["Action", "Fantasy", "Power Fantasy"],
+                    "genre": [
+                        "Action",
+                        "Fantasy",
+                        "Power Fantasy"
+                    ],
                     "status": "watching",
                     "rating": 8,
                     "episodes": 24,
@@ -187,7 +243,11 @@
                 },
                 {
                     "title": "Spy x Family",
-                    "genre": ["Comedy", "Action", "Slice of Life"],
+                    "genre": [
+                        "Comedy",
+                        "Action",
+                        "Slice of Life"
+                    ],
                     "status": "completed",
                     "rating": 8,
                     "episodes": 37,
@@ -195,7 +255,11 @@
                 },
                 {
                     "title": "Chainsaw Man",
-                    "genre": ["Action", "Horror", "Dark Comedy"],
+                    "genre": [
+                        "Action",
+                        "Horror",
+                        "Dark Comedy"
+                    ],
                     "status": "plan_to_watch",
                     "rating": null,
                     "episodes": null,
@@ -205,7 +269,11 @@
             "manga": [
                 {
                     "title": "One Piece",
-                    "genre": ["Shonen", "Adventure", "Fantasy"],
+                    "genre": [
+                        "Shonen",
+                        "Adventure",
+                        "Fantasy"
+                    ],
                     "status": "reading",
                     "rating": 10,
                     "chapters": 1130,
@@ -213,7 +281,11 @@
                 },
                 {
                     "title": "Berserk",
-                    "genre": ["Dark Fantasy", "Action", "Seinen"],
+                    "genre": [
+                        "Dark Fantasy",
+                        "Action",
+                        "Seinen"
+                    ],
                     "status": "reading",
                     "rating": 10,
                     "chapters": 380,
@@ -221,7 +293,11 @@
                 },
                 {
                     "title": "Vagabond",
-                    "genre": ["Historical", "Action", "Seinen"],
+                    "genre": [
+                        "Historical",
+                        "Action",
+                        "Seinen"
+                    ],
                     "status": "completed",
                     "rating": 10,
                     "chapters": 327,
@@ -229,7 +305,11 @@
                 },
                 {
                     "title": "Chainsaw Man",
-                    "genre": ["Shonen", "Horror", "Dark Comedy"],
+                    "genre": [
+                        "Shonen",
+                        "Horror",
+                        "Dark Comedy"
+                    ],
                     "status": "reading",
                     "rating": 9,
                     "chapters": 185,
@@ -237,7 +317,11 @@
                 },
                 {
                     "title": "Jujutsu Kaisen",
-                    "genre": ["Shonen", "Action", "Supernatural"],
+                    "genre": [
+                        "Shonen",
+                        "Action",
+                        "Supernatural"
+                    ],
                     "status": "completed",
                     "rating": 9,
                     "chapters": 271,
@@ -245,7 +329,11 @@
                 },
                 {
                     "title": "Blue Lock",
-                    "genre": ["Sports", "Shonen", "Psychological"],
+                    "genre": [
+                        "Sports",
+                        "Shonen",
+                        "Psychological"
+                    ],
                     "status": "reading",
                     "rating": 8,
                     "chapters": 290,
@@ -255,7 +343,11 @@
             "series": [
                 {
                     "title": "Breaking Bad",
-                    "genre": ["Crime", "Drama", "Thriller"],
+                    "genre": [
+                        "Crime",
+                        "Drama",
+                        "Thriller"
+                    ],
                     "status": "completed",
                     "rating": 10,
                     "seasons": 5,
@@ -263,7 +355,11 @@
                 },
                 {
                     "title": "Arcane",
-                    "genre": ["Animation", "Action", "Drama"],
+                    "genre": [
+                        "Animation",
+                        "Action",
+                        "Drama"
+                    ],
                     "status": "completed",
                     "rating": 10,
                     "seasons": 2,
@@ -271,7 +367,11 @@
                 },
                 {
                     "title": "The Last of Us",
-                    "genre": ["Drama", "Horror", "Post-Apocalyptic"],
+                    "genre": [
+                        "Drama",
+                        "Horror",
+                        "Post-Apocalyptic"
+                    ],
                     "status": "watching",
                     "rating": 9,
                     "seasons": 2,
@@ -279,7 +379,11 @@
                 },
                 {
                     "title": "Stranger Things",
-                    "genre": ["Sci-Fi", "Horror", "Drama"],
+                    "genre": [
+                        "Sci-Fi",
+                        "Horror",
+                        "Drama"
+                    ],
                     "status": "completed",
                     "rating": 8,
                     "seasons": 4,
@@ -287,7 +391,11 @@
                 },
                 {
                     "title": "House of the Dragon",
-                    "genre": ["Fantasy", "Drama", "Political"],
+                    "genre": [
+                        "Fantasy",
+                        "Drama",
+                        "Political"
+                    ],
                     "status": "watching",
                     "rating": 8,
                     "seasons": 2,
@@ -295,7 +403,11 @@
                 },
                 {
                     "title": "Severance",
-                    "genre": ["Sci-Fi", "Thriller", "Mystery"],
+                    "genre": [
+                        "Sci-Fi",
+                        "Thriller",
+                        "Mystery"
+                    ],
                     "status": "plan_to_watch",
                     "rating": null,
                     "seasons": 2,
@@ -305,49 +417,77 @@
             "films": [
                 {
                     "title": "Interstellar",
-                    "genre": ["Sci-Fi", "Drama", "Adventure"],
+                    "genre": [
+                        "Sci-Fi",
+                        "Drama",
+                        "Adventure"
+                    ],
                     "status": "watched",
                     "rating": 10,
                     "note": "Nolan's magnum opus. Cinema at its finest."
                 },
                 {
                     "title": "Your Name (Kimi no Na wa)",
-                    "genre": ["Animation", "Romance", "Fantasy"],
+                    "genre": [
+                        "Animation",
+                        "Romance",
+                        "Fantasy"
+                    ],
                     "status": "watched",
                     "rating": 10,
                     "note": "Shinkai created something truly magical."
                 },
                 {
                     "title": "Spirited Away",
-                    "genre": ["Animation", "Fantasy", "Adventure"],
+                    "genre": [
+                        "Animation",
+                        "Fantasy",
+                        "Adventure"
+                    ],
                     "status": "watched",
                     "rating": 10,
                     "note": "Miyazaki's masterpiece. Every frame is a painting."
                 },
                 {
                     "title": "The Dark Knight",
-                    "genre": ["Action", "Crime", "Thriller"],
+                    "genre": [
+                        "Action",
+                        "Crime",
+                        "Thriller"
+                    ],
                     "status": "watched",
                     "rating": 10,
                     "note": "Heath Ledger's Joker transcends the superhero genre."
                 },
                 {
                     "title": "Dune: Part Two",
-                    "genre": ["Sci-Fi", "Adventure", "Drama"],
+                    "genre": [
+                        "Sci-Fi",
+                        "Adventure",
+                        "Drama"
+                    ],
                     "status": "watched",
                     "rating": 9,
                     "note": "Villeneuve delivered the definitive Dune adaptation."
                 },
                 {
                     "title": "Spider-Man: Across the Spider-Verse",
-                    "genre": ["Animation", "Action", "Adventure"],
+                    "genre": [
+                        "Animation",
+                        "Action",
+                        "Adventure"
+                    ],
                     "status": "watched",
                     "rating": 9,
                     "note": "The art style is revolutionary."
                 },
                 {
                     "title": "Oppenheimer",
-                    "genre": ["Biography", "Drama", "Historical"],
+                    "genre": [
+                        "Biography",
+                        "Drama",
+                        "Historical"
+                    ],
                     "status": "watched",
                     "rating": 9,
                     "note": "Cillian Murphy's performance is haunting."
@@ -464,33 +604,68 @@
                     {
                         "category": "Video Games",
                         "icon": "🎮",
-                        "items": ["Elden Ring", "Baldur's Gate 3", "Celeste", "Final Fantasy VII Rebirth", "Zelda: TotK"]
+                        "items": [
+                            "Elden Ring",
+                            "Baldur's Gate 3",
+                            "Celeste",
+                            "Final Fantasy VII Rebirth",
+                            "Zelda: TotK"
+                        ]
                     },
                     {
                         "category": "Anime",
                         "icon": "🎬",
-                        "items": ["Frieren", "Attack on Titan", "Vinland Saga", "Jujutsu Kaisen", "Spy x Family"]
+                        "items": [
+                            "Frieren",
+                            "Attack on Titan",
+                            "Vinland Saga",
+                            "Jujutsu Kaisen",
+                            "Spy x Family"
+                        ]
                     },
                     {
                         "category": "Manga",
                         "icon": "📖",
-                        "items": ["One Piece", "Berserk", "Vagabond", "Chainsaw Man", "Jujutsu Kaisen"]
+                        "items": [
+                            "One Piece",
+                            "Berserk",
+                            "Vagabond",
+                            "Chainsaw Man",
+                            "Jujutsu Kaisen"
+                        ]
                     },
                     {
                         "category": "Series",
                         "icon": "📺",
-                        "items": ["Breaking Bad", "Arcane", "The Last of Us", "Stranger Things", "House of the Dragon"]
+                        "items": [
+                            "Breaking Bad",
+                            "Arcane",
+                            "The Last of Us",
+                            "Stranger Things",
+                            "House of the Dragon"
+                        ]
                     },
                     {
                         "category": "Films",
                         "icon": "🎥",
-                        "items": ["Interstellar", "Your Name", "Spirited Away", "The Dark Knight", "Dune: Part Two"]
+                        "items": [
+                            "Interstellar",
+                            "Your Name",
+                            "Spirited Away",
+                            "The Dark Knight",
+                            "Dune: Part Two"
+                        ]
                     }
                 ]
             },
             "platforms": {
                 "title": "Gaming Platforms",
-                "items": ["PC (Main)", "PlayStation 5", "Nintendo Switch", "Steam Deck"]
+                "items": [
+                    "PC (Main)",
+                    "PlayStation 5",
+                    "Nintendo Switch",
+                    "Steam Deck"
+                ]
             }
         }
     },
@@ -534,5 +709,24 @@
                 "value": "Deslock"
             }
         ]
+    },
+    "meta": {
+        "description": "Deslock: video games, anime, manga, series and films. My collections, ratings and favourites."
+    },
+    "home": {
+        "title": "Deslock - Unlock Your Next Adventure",
+        "description": "Deslock's logbook: video games, anime, manga, series and films, rated and reviewed.",
+        "skipToContent": "Skip to main content",
+        "navigationLabel": "Main navigation",
+        "navigateTo": "Go to the {page} page",
+        "tagline": "Unlock Your Next Adventure",
+        "sparkle": "sparkles",
+        "nav": {
+            "games": "🎮 Games",
+            "anime": "🎬 Anime",
+            "manga": "📖 Manga",
+            "series": "📺 Series",
+            "films": "🎥 Films"
+        }
     }
 }

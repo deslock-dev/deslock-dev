@@ -3,7 +3,7 @@
  * Author: Deslock
  * Creation Date: 2024
  * Description: globals.css
- * Copyright (c) 2024 Tux Inc.
+ * Copyright (c) 2024 Deslock
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the 'Software'), to deal
@@ -27,6 +27,12 @@
 @import "tailwindcss";
 
 @config "../tailwind.config.ts";
+@plugin "@tailwindcss/typography";
+
+/* Semantic colors that follow the theme (light/dark variables below) */
+@theme inline {
+    --color-muted: rgb(var(--muted-rgb));
+}
 
 @theme {
     /* Custom animations */
@@ -148,6 +154,8 @@
     --accent-purple-light: 168, 85, 247;
     --accent-blue: 59, 130, 246;
     --neon-glow: 0 0 20px rgba(168, 85, 247, 0.3);
+    /* Secondary text: >= 5:1 on the lavender background and the cards */
+    --muted-rgb: 91, 80, 120;
 }
 
 .dark {
@@ -166,6 +174,8 @@
     --accent-purple-light: 192, 132, 252;
     --accent-blue: 96, 165, 250;
     --neon-glow: 0 0 20px rgba(168, 85, 247, 0.5);
+    /* Secondary text: >= 6:1 on the background and the cards */
+    --muted-rgb: 160, 152, 192;
 }
 
 body {
