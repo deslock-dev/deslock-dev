@@ -3,7 +3,7 @@
  * Author: Deslock
  * Creation Date: 2024
  * Description: Root page - redirects to default locale
- * Copyright (c) 2024 Tux Inc.
+ * Copyright (c) 2024 Deslock
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the 'Software'), to deal
