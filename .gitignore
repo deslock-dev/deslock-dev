@@ -1,9 +1,9 @@
 #
 # File Name: .gitignore
-# Author: Deslock
-# Creation Date: 4/3/2026
+# Author : Deslock
+# Creation Date: 16/8/2025
 # Description: This is the .gitignore
-# Copyright (c) 2026 Deslock
+# Copyright (c) 2025 Deslock
 # Version: 1.0.0
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -25,6 +25,47 @@
 # THE SOFTWARE.
 #
 
-# OS generated files
+# macOS
 .DS_Store
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Logs
+logs/
+*.log
+
+# Environment files (real values are never committed)
+.env
+.env.*
+# ...but the templates are
+!**/env/.env.*.template
+!**/env/.env.*.example
+
+# Kubernetes secrets filled locally
+secrets.yaml
+
+# VSCode
+.vscode/
+
+# Build output
+dist/
+build/
+out/
+
+# Dependency directories
+bower_components/
+jspm_packages/
+
+# OS generated files
 Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDEs
+.idea/
+*.sublime-workspace
+*.sublime-project

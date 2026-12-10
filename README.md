@@ -10,8 +10,7 @@ I'm looking forward to hearing your opinion about my projects and I hope you lik
 <a href="https://twitter.com/deslock06" target="blank"><img align="center" src="./img/socials/twitter.png" alt="" height="30" /></a>
 <a href="https://www.instagram.com/deslock06/" target="blank"><img align="center" src="./img/socials/instagram.png" alt="" height="30" /></a>
 <a href="https://www.twitch.tv/deslock06" target="blank"><img align="center" src="./img/socials/twitch.png" alt="" height="30" /></a>
-<a href="https://www.twitch.tv/jetlagsoff" target="blank"><img align="center" src="./img/socials/twitch.png" alt="" height="30" /></a>
-<a href="https://deslock.fr" target="blank"><img align="center" src="./img/socials/chrome.png" alt="" height="30" /></a>
+<a href="https://deslock.fr" target="blank"><img align="center" src="./img/icons/game/chrome.png" alt="" height="30" /></a>
 </p>
 
 ### I'm a gamer too, so you might find me on:
@@ -19,7 +18,7 @@ I'm looking forward to hearing your opinion about my projects and I hope you lik
 <a href="https://deslock.fr/discord" target="blank"><img align="center" src="./img/icons/game/discord.png" height="30" /></a>
 <a href=" " target="blank"><img align="center" src="./img/icons/game/epic.png" height="30" /></a>
 <a href=" " target="blank"><img align="center" src="./img/icons/game/lol.png" height="30" /></a>
-<a href=" " target="blank"><img align="center" src="./img/icons/game/battlenet.p      ng" height="30" /></a>
+<a href=" " target="blank"><img align="center" src="./img/icons/game/battlenet.png" height="30" /></a>
 <a href=" " target="blank"><img align="center" src="./img/icons/game/xbox.png" height="30" /></a>
 <a href=" " target="blank"><img align="center" src="./img/icons/game/ps.png" height="30" /></a>
 <a href="" target="blank"><img align="center" src="./img/icons/game/steam.png" height="30" /></a>
@@ -29,7 +28,9 @@ I'm looking forward to hearing your opinion about my projects and I hope you lik
 
 ### Some fun facts about me:
 
-I love playing video games which you can find on my Twitch Channel (http://twitch.tv/deslock06 or http://twitch.tv/jetlagsoff). On my channel, I also do live coding, sharing that allows me to grow with the help of others! If you think you'd like to find me, you can follow me online for now, and then participate in my discussions on Twitch!
+I love playing video games which you can find on my Twitch Channel (http://twitch.tv/deslock06). On my channel, I also do live coding, sharing that allows me to grow with the help of others! If you think you'd like to find me, you can follow me online for now, and then participate in my discussions on Twitch!
 
-[![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=deslock-dev&layout=compact&theme=prussian&count_private=true)](https://github.com/anuraghazra/github-readme-stats)
-[![Stats Github](https://github-readme-stats.vercel.app/api?username=deslock-dev&show_icons=true&theme=prussian&count_private=true)](https://github.com/anuraghazra/github-readme-stats)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/deslock-dev/deslock-dev/readme-cards/stats.svg" alt="deslock's GitHub stats" width="45%" />
+  <img src="https://raw.githubusercontent.com/deslock-dev/deslock-dev/readme-cards/top-langs.svg" alt="deslock's top languages" width="45%" />
+</p>
