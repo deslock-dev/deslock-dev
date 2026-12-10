@@ -100,7 +100,7 @@ export default async function Image() {
                         color: "#505050",
                     }}
                 >
-                    deslock.dev
+                    deslock.fr
                 </div>
             </div>
         ),

@@ -24,191 +24,181 @@
  * THE SOFTWARE.
  */
 
-import { Metadata } from "next";
+import "server-only";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://deslock.dev";
+import type { Metadata, Viewport } from "next";
+import { getSiteUrl, isNoIndex } from "@/util/config";
+import { defaultLocale, isLocale, locales, type Locale } from "@/util/i18n";
+import en from "@/locales/en.json";
+import fr from "@/locales/fr.json";
 
-interface PageMetadataProps {
-    title: string;
-    description: string;
-    path: string;
-    keywords?: string[];
-    image?: string;
-    locale?: string;
-    type?: "website" | "article" | "profile";
-    publishedTime?: string;
-    modifiedTime?: string;
-    authors?: string[];
+export const SITE_NAME = "Deslock";
+export const AUTHOR = "Deslock";
+/** Square portrait (460x460), used for JSON-LD and the PWA icons. */
+export const PORTRAIT_PATH = "/app/bio/deslock.jpg";
+
+/** Texts shown to search engines and link previews, kept with the other translations. */
+const MESSAGES: Record<Locale, typeof fr> = { fr, en };
+
+/** Default description of the site (locales/*.json, meta.description). */
+export function siteDescription(locale: Locale): string {
+    return MESSAGES[locale].meta.description;
+}
+
+export const viewport: Viewport = {
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 5,
+    // Matches the page background of each theme
+    themeColor: [
+        { media: "(prefers-color-scheme: light)", color: "#faf5ff" },
+        { media: "(prefers-color-scheme: dark)", color: "#0a0a1a" },
+    ],
+};
+
+/** Locale and path of the current request, set by the proxy (proxy.ts). */
+export function requestLocale(headerLocale: string | null): Locale {
+    return isLocale(headerLocale ?? undefined)
+        ? (headerLocale as Locale)
+        : defaultLocale;
 }
 
 /**
- * Generate consistent metadata for pages
+ * Site-wide metadata. The canonical URL and the hreflang alternates are built
+ * from the real request path, so every page gets its own.
  */
-export function generatePageMetadata({
-    title,
-    description,
-    path,
-    keywords = [],
-    image = "/app/bio/deslock.jpg",
-    locale = "en",
-    type = "website",
-    publishedTime,
-    modifiedTime,
-    authors = ["Deslock"],
-}: PageMetadataProps): Metadata {
-    const url = `${baseUrl}${path}`;
-    const fullTitle = `${title} | Deslock`;
-
-    const defaultKeywords = [
-        "Deslock",
-        "Entertainment",
-        "Video Games",
-        "Anime",
-        "Manga",
-        "Series",
-        "Films",
-        "Reviews",
-        "Collections",
-        "Gaming",
-    ];
+export function siteMetadata(
+    locale: Locale,
+    pathname: string | null,
+): Metadata {
+    const siteUrl = getSiteUrl();
+    const path =
+        pathname && pathname.startsWith(`/${locale}`) ? pathname : `/${locale}`;
+    const rest = path.slice(locale.length + 1); // "/about", "" ...
+    const languages = Object.fromEntries(
+        locales.map((l) => [l === "fr" ? "fr-FR" : "en-US", `/${l}${rest}`]),
+    );
+    const noIndex = isNoIndex();
+    const verification = process.env.GOOGLE_SITE_VERIFICATION;
 
     return {
-        title: fullTitle,
-        description,
-        keywords: [...defaultKeywords, ...keywords],
-        authors: authors.map((name) => ({ name })),
+        metadataBase: new URL(siteUrl),
+        title: {
+            default: `${SITE_NAME} - Unlock Your Next Adventure`,
+            template: `${SITE_NAME} - %s`,
+        },
+        description: siteDescription(locale),
+        applicationName: SITE_NAME,
+        authors: [{ name: AUTHOR, url: siteUrl }],
+        creator: AUTHOR,
+        keywords: [
+            SITE_NAME,
+            "Entertainment",
+            "Video Games",
+            "Anime",
+            "Manga",
+            "Series",
+            "Films",
+            "Reviews",
+            "Collections",
+            "Gaming",
+        ],
+        alternates: {
+            canonical: path,
+            languages: {
+                ...languages,
+                "x-default": `/${defaultLocale}${rest}`,
+            },
+        },
         openGraph: {
-            type: type,
-            locale: locale === "en" ? "en_US" : "fr_FR",
-            url,
-            title: fullTitle,
-            description,
-            siteName: "Deslock",
-            images: [
-                {
-                    url: `${baseUrl}${image}`,
-                    width: 1200,
-                    height: 630,
-                    alt: title,
-                },
-            ],
-            ...(type === "article" && {
-                publishedTime,
-                modifiedTime,
-                authors,
-            }),
+            type: "website",
+            siteName: SITE_NAME,
+            locale: locale === "fr" ? "fr_FR" : "en_US",
+            alternateLocale: locale === "fr" ? "en_US" : "fr_FR",
+            url: path,
+            // The image comes from app/opengraph-image.tsx (1200x630)
         },
         twitter: {
             card: "summary_large_image",
             site: "@deslock",
             creator: "@deslock",
-            title: fullTitle,
-            description,
-            images: [`${baseUrl}${image}`],
         },
-        alternates: {
-            canonical: url,
-            languages: {
-                "en-US": path.replace(/^\/(en|fr)/, "/en"),
-                "fr-FR": path.replace(/^\/(en|fr)/, "/fr"),
-            },
-        },
-        robots: {
-            index: true,
-            follow: true,
-            googleBot: {
-                index: true,
-                follow: true,
-                "max-video-preview": -1,
-                "max-image-preview": "large",
-                "max-snippet": -1,
-            },
-        },
+        manifest: "/manifest.json",
+        formatDetection: { telephone: false },
+        robots: noIndex
+            ? { index: false, follow: false }
+            : {
+                  index: true,
+                  follow: true,
+                  googleBot: {
+                      index: true,
+                      follow: true,
+                      "max-image-preview": "large",
+                      "max-snippet": -1,
+                      "max-video-preview": -1,
+                  },
+              },
+        ...(verification ? { verification: { google: verification } } : {}),
     };
 }
 
-/**
- * Generate JSON-LD structured data for blog posts
- */
-export function generateBlogPostJsonLd(post: {
+/** JSON-LD describing the person and the website (rendered in the root layout). */
+export function siteJsonLd() {
+    const siteUrl = getSiteUrl();
+    return [
+        {
+            "@context": "https://schema.org",
+            "@type": "Person",
+            "@id": `${siteUrl}#person`,
+            name: AUTHOR,
+            url: siteUrl,
+            image: `${siteUrl}${PORTRAIT_PATH}`,
+            // Same accounts as contact.items in locales/*.json
+            sameAs: ["https://github.com/deslock-dev"],
+            knowsAbout: ["Video Games", "Anime", "Manga", "Series", "Films"],
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "@id": `${siteUrl}#website`,
+            url: siteUrl,
+            name: SITE_NAME,
+            publisher: { "@id": `${siteUrl}#person` },
+            inLanguage: ["fr-FR", "en-US"],
+        },
+    ];
+}
+
+/** JSON-LD of a blog post (URL with its locale). */
+export function blogPostJsonLd(post: {
     title: string;
     description: string;
     slug: string;
-    publishedAt: string;
+    locale: Locale;
+    publishedAt?: string;
     updatedAt?: string;
-    author: string;
-    image?: string;
+    image?: string | null;
 }) {
+    const siteUrl = getSiteUrl();
+    const url = `${siteUrl}/${post.locale}/blog/${post.slug}`;
     return {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         headline: post.title,
         description: post.description,
-        url: `${baseUrl}/blog/${post.slug}`,
+        url,
+        inLanguage: post.locale === "fr" ? "fr-FR" : "en-US",
         datePublished: post.publishedAt,
         dateModified: post.updatedAt || post.publishedAt,
-        author: {
-            "@type": "Person",
-            name: post.author,
-            url: baseUrl,
-        },
-        publisher: {
-            "@type": "Person",
-            name: "Deslock",
-            logo: {
-                "@type": "ImageObject",
-                url: `${baseUrl}/app/bio/deslock.jpg`,
-            },
-        },
-        image: post.image ? `${baseUrl}${post.image}` : `${baseUrl}/app/bio/deslock.jpg`,
-        mainEntityOfPage: {
-            "@type": "WebPage",
-            "@id": `${baseUrl}/blog/${post.slug}`,
-        },
+        author: { "@id": `${siteUrl}#person` },
+        image: post.image
+            ? `${siteUrl}${post.image}`
+            : `${siteUrl}${PORTRAIT_PATH}`,
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
     };
 }
 
-/**
- * Generate JSON-LD structured data for projects
- */
-export function generateProjectJsonLd(project: {
-    title: string;
-    description: string;
-    id: string;
-    dateCreated: string;
-    dateModified?: string;
-    image?: string;
-    url?: string;
-}) {
-    return {
-        "@context": "https://schema.org",
-        "@type": "CreativeWork",
-        name: project.title,
-        description: project.description,
-        url: project.url || `${baseUrl}/projects/${project.id}`,
-        dateCreated: project.dateCreated,
-        dateModified: project.dateModified || project.dateCreated,
-        author: {
-            "@type": "Person",
-            name: "Deslock",
-            url: baseUrl,
-        },
-        image: project.image ? `${baseUrl}${project.image}` : `${baseUrl}/app/bio/deslock.jpg`,
-    };
-}
-
-/**
- * Generate breadcrumb JSON-LD structured data
- */
-export function generateBreadcrumbJsonLd(items: { name: string; url: string }[]) {
-    return {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: items.map((item, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            name: item.name,
-            item: `${baseUrl}${item.url}`,
-        })),
-    };
+/** Serialize JSON-LD for a <script> tag ("<" escaped so content cannot close the tag). */
+export function jsonLdScript(data: unknown): string {
+    return JSON.stringify(data).replace(/</g, "\\u003c");
 }
