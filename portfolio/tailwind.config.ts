@@ -41,6 +41,10 @@ const config: Config = {
         extend: {
             colors: {
                 primary: {
+                    // Follows the theme (HeroUI variable): without it, bg-primary / text-primary
+                    // are not generated, the shades below replace the HeroUI color
+                    DEFAULT: "hsl(var(--heroui-primary) / <alpha-value>)",
+                    foreground: "hsl(var(--heroui-primary-foreground) / <alpha-value>)",
                     50: "#faf5ff",
                     100: "#f3e8ff",
                     200: "#e9d5ff",
