@@ -26,12 +26,23 @@
 
 import { Metadata } from "next";
 import AboutClient from "./about-client";
+import { getCollectionsOverview } from "@/util/collections";
+import { defaultLocale, isLocale } from "@/util/i18n";
 
 export const metadata: Metadata = {
     title: "About",
     description: "Learn about Deslock - Entertainment enthusiast tracking Video Games, Anime, Manga, Series, and Films",
 };
 
-export default function AboutPage() {
-    return <AboutClient />;
+/** Directus content: rebuilt at most every 5 minutes, or right after an admin change. */
+export const revalidate = 300;
+
+export default async function AboutPage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    const overview = await getCollectionsOverview(isLocale(locale) ? locale : defaultLocale);
+    return <AboutClient overview={overview} />;
 }

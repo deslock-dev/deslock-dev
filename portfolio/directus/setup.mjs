@@ -1,0 +1,309 @@
+#!/usr/bin/env node
+/**
+ * File Name: setup.mjs
+ * Author: Deslock
+ * Creation Date: 10/12/2026
+ * Description: Create or update in Directus everything the site needs: the files
+ *              folder, the collections of schema.mjs, the "Deslock website"
+ *              (read-only, token) and "Deslock admin" policies, roles and the
+ *              website user. Safe to run again: only what is missing or
+ *              different is changed. Dry run unless --apply is given.
+ * Copyright (c) 2026 Deslock
+ *
+ * Usage:
+ *   DIRECTUS_URL=http://localhost:8055 DIRECTUS_ADMIN_TOKEN=... node directus/setup.mjs [--apply] [--rotate-token]
+ */
+
+import { randomBytes } from "node:crypto";
+import {
+    COLLECTIONS,
+    FOLDER_NAME,
+    GROUP,
+    POLICY_ADMIN,
+    POLICY_WEBSITE,
+    ROLE_ADMIN,
+    ROLE_WEBSITE,
+    WEBSITE_USER,
+} from "./schema.mjs";
+
+const args = new Set(process.argv.slice(2));
+if (args.has("--help") || args.has("-h")) {
+    console.log("DIRECTUS_URL=... DIRECTUS_ADMIN_TOKEN=... node directus/setup.mjs [--apply] [--rotate-token]");
+    process.exit(0);
+}
+const APPLY = args.has("--apply");
+const ROTATE_TOKEN = args.has("--rotate-token");
+const BASE = (process.env.DIRECTUS_URL || "http://localhost:8055").replace(/\/+$/, "");
+const TOKEN = process.env.DIRECTUS_ADMIN_TOKEN;
+if (!TOKEN) {
+    console.error("DIRECTUS_ADMIN_TOKEN is required (static token of a Directus administrator).");
+    process.exit(1);
+}
+
+const COLLECTION_NAMES = COLLECTIONS.map((c) => c.collection);
+const warnings = [];
+let changes = 0;
+
+// ---------------------------------------------------------------- HTTP
+
+class HttpError extends Error {
+    constructor(status, message) {
+        super(message);
+        this.status = status;
+    }
+}
+
+async function api(method, path, body) {
+    const response = await fetch(`${BASE}${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${TOKEN}`, ...(body && { "Content-Type": "application/json" }) },
+        body: body ? JSON.stringify(body) : undefined,
+    });
+    if (response.status === 204) return null;
+    const json = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const message = json?.errors?.[0]?.message || response.statusText;
+        throw new HttpError(response.status, `${method} ${path}: ${response.status} ${message}`);
+    }
+    return json.data;
+}
+
+const get = (path) => api("GET", path);
+const query = (filter, extra = "") => `?filter=${encodeURIComponent(JSON.stringify(filter))}&limit=-1${extra}`;
+
+/** A change: printed, and sent only with --apply. Returns the created object (or a placeholder). */
+async function change(label, method, path, body) {
+    changes += 1;
+    console.log(`${APPLY ? "  +" : "  (dry run)"} ${label}`);
+    if (!APPLY) return { id: `<new ${label}>` };
+    return api(method, path, body);
+}
+
+async function exists(path) {
+    try {
+        await get(path);
+        return true;
+    } catch (error) {
+        if (error instanceof HttpError && (error.status === 403 || error.status === 404)) return false;
+        throw error;
+    }
+}
+
+// ---------------------------------------------------------------- folder and collections
+
+async function ensureFolder() {
+    console.log(`Folder "${FOLDER_NAME}"`);
+    const [folder] = await get(`/folders${query({ name: { _eq: FOLDER_NAME }, parent: { _null: true } })}`);
+    if (folder) return folder.id;
+    return (await change(`folder ${FOLDER_NAME}`, "POST", "/folders", { name: FOLDER_NAME })).id;
+}
+
+/** Field definition as Directus takes it (without our own markers). */
+function fieldPayload(field, folderId) {
+    const { file, ...payload } = field;
+    if (file && folderId && !folderId.startsWith("<")) {
+        payload.meta = { ...payload.meta, options: { ...payload.meta.options, folder: folderId } };
+    }
+    return payload;
+}
+
+async function ensureRelation(collection, field) {
+    if (await exists(`/relations/${collection}/${field}`)) return;
+    await change(`relation ${collection}.${field} -> directus_files`, "POST", "/relations", {
+        collection,
+        field,
+        related_collection: "directus_files",
+        schema: { on_delete: "SET NULL" },
+    });
+}
+
+async function ensureCollections(folderId) {
+    console.log("Collections");
+    if (!(await exists(`/collections/${GROUP}`))) {
+        await change(`group ${GROUP}`, "POST", "/collections", {
+            collection: GROUP,
+            meta: { icon: "folder", note: "Deslock site", collapse: "open" },
+            schema: null,
+        });
+    }
+
+    for (const definition of COLLECTIONS) {
+        const { collection, meta, fields } = definition;
+        if (!(await exists(`/collections/${collection}`))) {
+            await change(`collection ${collection} (${fields.length} fields)`, "POST", "/collections", {
+                collection,
+                meta: { ...meta, group: GROUP },
+                schema: {},
+                fields: fields.map((field) => fieldPayload(field, folderId)),
+            });
+        } else {
+            const current = new Set((await get(`/fields/${collection}`)).map((f) => f.field));
+            for (const field of fields) {
+                if (current.has(field.field)) continue;
+                await change(`field ${collection}.${field.field}`, "POST", `/fields/${collection}`, fieldPayload(field, folderId));
+            }
+        }
+        for (const field of fields.filter((f) => f.file)) {
+            if (APPLY || (await exists(`/collections/${collection}`))) await ensureRelation(collection, field.field);
+            else console.log(`  (dry run) relation ${collection}.${field.field} -> directus_files`);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- policies, roles, user
+
+async function ensurePolicy(name, settings) {
+    const [policy] = await get(`/policies${query({ name: { _eq: name } })}`);
+    if (!policy) return (await change(`policy ${name}`, "POST", "/policies", { name, ...settings })).id;
+    const different = Object.entries(settings).filter(([key, value]) => policy[key] !== value);
+    if (different.length) {
+        await change(`policy ${name}: ${different.map(([k]) => k).join(", ")}`, "PATCH", `/policies/${policy.id}`, settings);
+    }
+    return policy.id;
+}
+
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/** Make the permissions of a policy exactly the wanted ones. */
+async function syncPermissions(policyName, policyId, wanted) {
+    const current = policyId.startsWith("<") ? [] : await get(`/permissions${query({ policy: { _eq: policyId } })}`);
+    for (const permission of wanted) {
+        const body = {
+            policy: policyId,
+            fields: ["*"],
+            permissions: null,
+            validation: null,
+            presets: null,
+            ...permission,
+        };
+        const found = current.find((p) => p.collection === body.collection && p.action === body.action);
+        const label = `${policyName}: ${body.action} ${body.collection}`;
+        if (!found) {
+            await change(label, "POST", "/permissions", body);
+        } else if (!["fields", "permissions", "validation", "presets"].every((key) => same(found[key], body[key]))) {
+            await change(`${label} (updated)`, "PATCH", `/permissions/${found.id}`, body);
+        }
+    }
+    for (const extra of current) {
+        if (wanted.some((p) => p.collection === extra.collection && p.action === extra.action)) continue;
+        await change(`${policyName}: remove ${extra.action} ${extra.collection}`, "DELETE", `/permissions/${extra.id}`);
+    }
+}
+
+async function ensureRole(name, policyId, settings) {
+    let [role] = await get(`/roles${query({ name: { _eq: name } })}`);
+    if (!role) role = await change(`role ${name}`, "POST", "/roles", { name, ...settings });
+    const linked =
+        !role.id.startsWith("<") &&
+        !policyId.startsWith("<") &&
+        (await get(`/access${query({ role: { _eq: role.id }, policy: { _eq: policyId } })}`)).length > 0;
+    if (!linked) await change(`role ${name} -> policy`, "POST", "/access", { role: role.id, policy: policyId });
+    return role.id;
+}
+
+async function ensureWebsiteUser(roleId) {
+    const filter = { first_name: { _eq: WEBSITE_USER.first_name }, last_name: { _eq: WEBSITE_USER.last_name } };
+    const [user] = roleId.startsWith("<") ? [] : await get(`/users${query({ ...filter, role: { _eq: roleId } })}`);
+    if (user && !ROTATE_TOKEN) return null;
+    const token = randomBytes(32).toString("base64url");
+    if (user) await change("website user: new token", "PATCH", `/users/${user.id}`, { token });
+    else await change("website user", "POST", "/users", { ...WEBSITE_USER, role: roleId, status: "active", token });
+    return APPLY ? token : null;
+}
+
+// ---------------------------------------------------------------- isolation checks (read only)
+
+/** Policies other than ours that can read our collections, or every file. */
+async function checkIsolation(ourPolicyIds) {
+    const policies = await get(`/policies?fields=id,name&limit=-1`);
+    const names = Object.fromEntries(policies.map((p) => [p.id, p.name]));
+    const permissions = await get(
+        `/permissions${query({ action: { _eq: "read" }, collection: { _in: [...COLLECTION_NAMES, "directus_files"] } })}`,
+    );
+    for (const permission of permissions) {
+        if (ourPolicyIds.includes(permission.policy)) continue;
+        const who = permission.policy ? `policy "${names[permission.policy] ?? permission.policy}"` : "the public";
+        if (permission.collection === "directus_files") {
+            const rule = JSON.stringify(permission.permissions ?? {});
+            if (!rule.includes('"folder"')) {
+                warnings.push(`${who} reads every file, those of the "${FOLDER_NAME}" folder included: filter it on its own folder.`);
+            }
+        } else {
+            warnings.push(`${who} can read ${permission.collection}.`);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- main
+
+async function main() {
+    console.log(`Directus: ${BASE} ${APPLY ? "(apply)" : "(dry run: nothing is changed, add --apply)"}\n`);
+
+    const folderId = await ensureFolder();
+    await ensureCollections(folderId);
+
+    const inFolder = { folder: { _eq: folderId } };
+
+    console.log("Policies");
+    const websitePolicy = await ensurePolicy(POLICY_WEBSITE, {
+        icon: "public",
+        description: "Read-only access of the site server: published items of the Deslock collections and files of the Deslock folder.",
+        admin_access: false,
+        app_access: false,
+        enforce_tfa: false,
+    });
+    await syncPermissions(POLICY_WEBSITE, websitePolicy, [
+        ...COLLECTION_NAMES.map((collection) => ({
+            collection,
+            action: "read",
+            permissions: { status: { _eq: "published" } },
+        })),
+        { collection: "directus_files", action: "read", permissions: inFolder },
+    ]);
+
+    const adminPolicy = await ensurePolicy(POLICY_ADMIN, {
+        icon: "edit_note",
+        description: "Manage the Deslock collections and the files of the Deslock folder, nothing else.",
+        admin_access: false,
+        app_access: true,
+        enforce_tfa: false,
+    });
+    await syncPermissions(POLICY_ADMIN, adminPolicy, [
+        ...COLLECTION_NAMES.flatMap((collection) =>
+            ["create", "read", "update", "delete"].map((action) => ({ collection, action })),
+        ),
+        // Every upload lands in the folder, and files cannot leave it
+        { collection: "directus_files", action: "create", presets: { folder: folderId }, validation: inFolder },
+        { collection: "directus_files", action: "read", permissions: inFolder },
+        { collection: "directus_files", action: "update", permissions: inFolder, validation: inFolder },
+        { collection: "directus_files", action: "delete", permissions: inFolder },
+        { collection: "directus_folders", action: "read", permissions: { id: { _eq: folderId } } },
+    ]);
+
+    console.log("Roles and website user");
+    const websiteRole = await ensureRole(ROLE_WEBSITE, websitePolicy, {
+        icon: "public",
+        description: "Server of the Deslock site (static token)",
+    });
+    await ensureRole(ROLE_ADMIN, adminPolicy, { icon: "edit_note", description: "Edits the Deslock site" });
+    const token = await ensureWebsiteUser(websiteRole);
+
+    if (!websitePolicy.startsWith("<")) await checkIsolation([websitePolicy, adminPolicy]);
+
+    console.log(`\n${changes} change(s)${APPLY ? " applied" : " to apply"}.`);
+    if (token) {
+        console.log("\nDIRECTUS_WEBSITE_TOKEN (shown once, store it as a secret now):\n" + token);
+    }
+    if (warnings.length) {
+        console.log("\nTo check:");
+        for (const warning of warnings) console.log(`  - ${warning}`);
+    }
+    console.log(
+        `\nNext: give the "${ROLE_ADMIN}" role to the account used on /admin (Directus app, User Directory).`,
+    );
+}
+
+main().catch((error) => {
+    console.error(`\n${error.message}`);
+    process.exit(1);
+});

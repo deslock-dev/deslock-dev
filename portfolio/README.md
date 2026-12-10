@@ -2,8 +2,8 @@
 
 Next.js 16 (App Router, standalone output), React 19, HeroUI, Tailwind CSS 4, en français et en anglais.
 
-- **Collections** (jeux vidéo, animes, mangas, séries, films), Top 5, genres favoris : dans `locales/fr.json` et `locales/en.json` (`collections`, `about`).
-- **Blog et galerie** : depuis Directus, interrogé **uniquement côté serveur**.
+- **Collections** (jeux vidéo, animes, mangas, séries, films), avec les statistiques, le Top 5 et « En ce moment » de la page À propos, plus le **blog** et la **galerie** : depuis Directus, interrogé **uniquement côté serveur**. Une collection Directus par catégorie, gérées dans `/admin` ou dans Directus. Création des collections et des droits : [`directus/README.md`](directus/README.md).
+- Textes de l'interface, bio, genres favoris et plateformes : `locales/fr.json` et `locales/en.json`.
 
 ## Démarrage
 
@@ -31,7 +31,7 @@ docker compose up -d
 | Frontend (hot reload) | http://localhost:3000 |
 | Directus | http://localhost:8055 |
 
-Les fichiers uploadés dans le Directus local sont dans `backend/uploads/`.
+Les fichiers uploadés dans le Directus local sont dans `backend/uploads/`. Pour créer les collections, les droits et le token du site dans ce Directus : `node directus/setup.mjs --apply` ([`directus/README.md`](directus/README.md)).
 
 ## Scripts
 
@@ -41,7 +41,7 @@ Les fichiers uploadés dans le Directus local sont dans `backend/uploads/`.
 | `pnpm build` / `pnpm start` | Build de production / serveur `standalone`, comme dans l'image Docker (`next start` ne fonctionne pas avec `output: "standalone"` depuis Next 16) |
 | `pnpm lint` | ESLint (flat config) |
 | `pnpm typecheck` | TypeScript |
-| `pnpm test` | Tests (Vitest) : négociation de la langue, proxy d'assets Directus |
+| `pnpm test` | Tests (Vitest) : négociation de la langue, proxy d'assets Directus, nettoyage du HTML, schéma Directus |
 | `pnpm check` | Les trois précédents |
 | `pnpm format` | Prettier |
 
@@ -51,7 +51,7 @@ Les fichiers uploadés dans le Directus local sont dans `backend/uploads/`.
 | --- | --- | --- |
 | `SITE_URL` | `https://deslock.fr` | URL publique (canonical, sitemap, Open Graph) |
 | `SITE_NOINDEX` | `true` sur staging | `noindex` sur toutes les pages, `robots.txt` fermé |
-| `DIRECTUS_URL` | `https://my-api.deslock.fr` | API Directus |
+| `DIRECTUS_URL` | `http://directus` | API Directus, jamais exposée publiquement : en cluster, Service `directus` du namespace (`k8s/cluster/directus-service.example.yaml`) |
 | `DIRECTUS_WEBSITE_TOKEN` | secret | Token de l'utilisateur Directus « website », en lecture seule |
 | `GOOGLE_SITE_VERIFICATION` | optionnel | Balise de la Search Console |
 

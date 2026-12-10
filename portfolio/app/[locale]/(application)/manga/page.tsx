@@ -1,17 +1,19 @@
 import { Metadata } from "next";
-import CategoryPageClient from "@/components/collections/CategoryPageClient";
+import CategoryPage from "@/components/collections/CategoryPage";
 
 export const metadata: Metadata = {
     title: "Manga",
     description: "Deslock's manga collection — reading, completed, and plan to read.",
 };
 
-export default function MangaPage() {
-    return (
-        <CategoryPageClient
-            categoryKey="manga"
-            icon="📖"
-            relevantStatuses={["reading", "completed", "plan_to_read", "dropped"]}
-        />
-    );
+/** Directus content: rebuilt at most every 5 minutes, or right after an admin change. */
+export const revalidate = 300;
+
+export default async function MangaPage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    return <CategoryPage category="manga" locale={locale} />;
 }

@@ -25,6 +25,7 @@
  * THE SOFTWARE.
  */
 
+import { MEDIA_COLLECTION } from "@/util/collections-config";
 import { getMediaPostById } from "@/util/directus";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -99,9 +100,9 @@ export async function PATCH(
 
         // Update media post
         const updateData: any = {
-            title_en: formData.get("title_en"),
+            title: formData.get("title_en"),
             title_fr: formData.get("title_fr"),
-            caption_en: formData.get("caption_en"),
+            caption: formData.get("caption_en"),
             caption_fr: formData.get("caption_fr"),
             media_type: formData.get("media_type"),
             tags: tags,
@@ -112,7 +113,7 @@ export async function PATCH(
         }
 
         const updatedPost = await directus.request(
-            updateItem("media_posts", id, updateData),
+            updateItem(MEDIA_COLLECTION, id, updateData),
         );
 
         return NextResponse.json(updatedPost);
@@ -146,7 +147,7 @@ export async function DELETE(
         const directus = await getDirectusClient(authToken);
 
         // Delete the media post
-        await directus.request(deleteItem("media_posts", id));
+        await directus.request(deleteItem(MEDIA_COLLECTION, id));
 
         return NextResponse.json({ success: true });
     } catch (error) {

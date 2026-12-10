@@ -42,7 +42,7 @@ function directusUrl(): string {
     return (
         process.env.DIRECTUS_URL ||
         process.env.NEXT_PUBLIC_DIRECTUS_URL ||
-        "https://my-api.deslock.fr"
+        "http://directus"
     ).replace(/\/+$/, "");
 }
 

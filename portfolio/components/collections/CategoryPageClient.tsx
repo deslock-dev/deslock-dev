@@ -3,32 +3,20 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import CollectionCard from "@/components/collections/CollectionCard";
-
-type CollectionItem = {
-    title: string;
-    genre: string[];
-    status: string;
-    rating: number | null;
-    note: string;
-    platform?: string;
-    episodes?: number | null;
-    chapters?: number | null;
-    seasons?: number | null;
-};
+import { CATEGORIES, type CategoryKey, type CollectionItem } from "@/util/collections-config";
 
 interface CategoryPageClientProps {
-    categoryKey: string;
-    icon: string;
-    /** Which statuses are relevant for this category */
-    relevantStatuses: string[];
+    categoryKey: CategoryKey;
+    /** Published items, read from Directus by the server */
+    items: CollectionItem[];
 }
 
 export default function CategoryPageClient({
     categoryKey,
-    icon,
-    relevantStatuses,
+    items,
 }: CategoryPageClientProps) {
-    const { t, locale } = useTranslation();
+    const { t } = useTranslation();
+    const { icon, progress: relevantStatuses } = CATEGORIES[categoryKey];
     const [activeStatus, setActiveStatus] = useState("all");
     const [searchQuery, setSearchQuery] = useState("");
     const [sortBy, setSortBy] = useState<"default" | "rating" | "title">(
@@ -40,17 +28,6 @@ export default function CategoryPageClient({
     relevantStatuses.forEach((key) => {
         statusLabels[key] = t(`collections.status.${key}` as any);
     });
-
-    // Get items
-    const items = useMemo(() => {
-        const data = t<CollectionItem[]>(
-            `collections.data.${categoryKey}` as any,
-            {
-                returnObjects: true,
-            },
-        );
-        return Array.isArray(data) ? data : [];
-    }, [t, categoryKey]);
 
     // Filter + sort
     const filteredItems = useMemo(() => {
@@ -64,7 +41,10 @@ export default function CategoryPageClient({
                     g.toLowerCase().includes(q),
                 );
                 const matchesNote = item.note?.toLowerCase().includes(q);
-                if (!matchesTitle && !matchesGenre && !matchesNote)
+                const matchesExtra = [item.platform, item.director]
+                    .filter(Boolean)
+                    .some((v) => v!.toLowerCase().includes(q));
+                if (!matchesTitle && !matchesGenre && !matchesNote && !matchesExtra)
                     return false;
             }
             return true;
@@ -208,9 +188,9 @@ export default function CategoryPageClient({
                 </div>
             ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {filteredItems.map((item, index) => (
+                    {filteredItems.map((item) => (
                         <CollectionCard
-                            key={`${categoryKey}-${index}`}
+                            key={item.id}
                             item={item}
                             statusLabels={statusLabels}
                         />

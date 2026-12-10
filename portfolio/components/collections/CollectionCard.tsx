@@ -2,19 +2,10 @@
 
 import StatusBadge from "./StatusBadge";
 import RatingStars from "./RatingStars";
+import type { CollectionItem } from "@/util/collections-config";
 
 interface CollectionCardProps {
-    item: {
-        title: string;
-        genre: string[];
-        status: string;
-        rating: number | null;
-        note: string;
-        platform?: string;
-        episodes?: number | null;
-        chapters?: number | null;
-        seasons?: number | null;
-    };
+    item: CollectionItem;
     statusLabels: Record<string, string>;
 }
 
@@ -31,19 +22,33 @@ export default function CollectionCard({
             ? `${item.chapters} ch.`
             : item.seasons
               ? `${item.seasons} S.`
-              : null;
+              : item.director
+                ? item.director
+                : null;
+    const meta = [metaInfo, item.year].filter(Boolean).join(" · ") || null;
 
     return (
         <div className="group relative overflow-hidden rounded-xl border border-purple-500/15 bg-purple-900/5 p-5 backdrop-blur-sm transition-all duration-500 hover:border-blue-400/30 hover:bg-purple-900/15 hover:shadow-[0_0_30px_rgba(99,102,241,0.12)] dark:border-purple-400/10 dark:bg-purple-950/20">
+            {/* Cover */}
+            {item.coverUrl && (
+                // eslint-disable-next-line @next/next/no-img-element -- proxied and resized by /api/collections/image
+                <img
+                    src={item.coverUrl}
+                    alt=""
+                    loading="lazy"
+                    className="-mx-5 -mt-5 mb-4 aspect-video w-[calc(100%+2.5rem)] max-w-none object-cover"
+                />
+            )}
+
             {/* Header */}
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                     <h3 className="group-hover:text-primary-700 truncate text-lg font-semibold text-purple-900 transition-colors dark:text-purple-200 dark:group-hover:text-white">
                         {item.title}
                     </h3>
-                    {metaInfo && (
+                    {meta && (
                         <span className="text-xs text-purple-700 dark:text-purple-400/60">
-                            {metaInfo}
+                            {meta}
                         </span>
                     )}
                 </div>
@@ -52,7 +57,7 @@ export default function CollectionCard({
 
             {/* Rating */}
             <div className="mt-2">
-                <RatingStars rating={item.rating} />
+                <RatingStars rating={item.rating ?? null} />
             </div>
 
             {/* Genre Tags */}

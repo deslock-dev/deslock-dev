@@ -25,6 +25,7 @@
  * THE SOFTWARE.
  */
 
+import { BLOG_COLLECTION } from "@/util/collections-config";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { createItem, uploadFiles } from "@directus/sdk";
@@ -86,13 +87,13 @@ export async function POST(request: NextRequest) {
 
         // Create blog post
         const newPost = await directus.request(
-            createItem("blog_posts", {
-                title_en: formData.get("title_en") as string,
+            createItem(BLOG_COLLECTION, {
+                title: formData.get("title_en") as string,
                 title_fr: formData.get("title_fr") as string,
                 slug: formData.get("slug") as string,
-                excerpt_en: formData.get("excerpt_en") as string,
+                excerpt: formData.get("excerpt_en") as string,
                 excerpt_fr: formData.get("excerpt_fr") as string,
-                content_en: formData.get("content_en") as string,
+                content: formData.get("content_en") as string,
                 content_fr: formData.get("content_fr") as string,
                 category: (formData.get("category") as string) || undefined,
                 tags: tags,

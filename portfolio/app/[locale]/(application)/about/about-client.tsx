@@ -6,8 +6,9 @@ import Stats from "@/components/about/Stats";
 import TopFive from "@/components/about/TopFive";
 import FavoriteGenres from "@/components/about/FavoriteGenres";
 import CurrentStatus from "@/components/about/CurrentStatus";
+import type { CollectionsOverview } from "@/util/collections-config";
 
-export default function AboutClient() {
+export default function AboutClient({ overview }: { overview: CollectionsOverview }) {
     const { t } = useTranslation();
 
     return (
@@ -23,7 +24,7 @@ export default function AboutClient() {
             </div>
 
             {/* Stats Dashboard */}
-            <Stats />
+            <Stats stats={overview.stats} />
 
             {/* Main Content Grid */}
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -60,7 +61,7 @@ export default function AboutClient() {
                             {t("about.content.currently.title")}
                         </h2>
                         <div className="px-2">
-                            <CurrentStatus />
+                            <CurrentStatus items={overview.current} />
                         </div>
 
                         {/* Gaming Platforms */}
@@ -88,7 +89,7 @@ export default function AboutClient() {
                         <h2 className="mb-4 text-xl font-semibold text-purple-900 dark:text-purple-200">
                             {t("about.content.top_five.title")}
                         </h2>
-                        <TopFive />
+                        <TopFive topFive={overview.topFive} />
                     </CardBody>
                 </Card>
             </div>

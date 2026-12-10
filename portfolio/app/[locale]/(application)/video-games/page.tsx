@@ -1,17 +1,19 @@
 import { Metadata } from "next";
-import CategoryPageClient from "@/components/collections/CategoryPageClient";
+import CategoryPage from "@/components/collections/CategoryPage";
 
 export const metadata: Metadata = {
     title: "Video Games",
     description: "Deslock's video game collection — games played, completed, and on the backlog.",
 };
 
-export default function VideoGamesPage() {
-    return (
-        <CategoryPageClient
-            categoryKey="video_games"
-            icon="🎮"
-            relevantStatuses={["playing", "completed", "backlog", "dropped"]}
-        />
-    );
+/** Directus content: rebuilt at most every 5 minutes, or right after an admin change. */
+export const revalidate = 300;
+
+export default async function VideoGamesPage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    return <CategoryPage category="video_games" locale={locale} />;
 }

@@ -67,7 +67,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Directus Backend (same version as the my-api deployment)
+  # Directus Backend (same version as the deployed Directus)
   backend:
     container_name: deslock-portfolio-backend
     image: directus/directus:11.10.2

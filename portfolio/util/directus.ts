@@ -25,26 +25,26 @@
  * THE SOFTWARE.
  */
 
-import {
-    rest,
-    readMe,
-    readItems,
-    staticToken,
-    createDirectus,
-} from "@directus/sdk";
+import { rest, readItems, staticToken, createDirectus } from "@directus/sdk";
 
 import "server-only";
 
 import { getDirectusToken, getDirectusUrl } from "@/util/config";
 import { sanitizeHtml } from "@/util/sanitize";
-import { IProjectCollection } from "@/types/directus/IProjectCollection";
 import { IBlogPostCollection } from "@/types/directus/IBlogPostCollection";
 import { IMediaPostCollection } from "@/types/directus/IMediaPostCollection";
 
-interface Schema {
-    projects: IProjectCollection[];
-    blog_posts: IBlogPostCollection[];
-    media_posts: IMediaPostCollection[];
+import { BLOG_COLLECTION, MEDIA_COLLECTION } from "@/util/collections-config";
+import type { ICollectionItem } from "@/types/directus/ICollectionItem";
+
+export interface Schema {
+    [BLOG_COLLECTION]: IBlogPostCollection[];
+    [MEDIA_COLLECTION]: IMediaPostCollection[];
+    deslock_video_games: ICollectionItem[];
+    deslock_anime: ICollectionItem[];
+    deslock_manga: ICollectionItem[];
+    deslock_series: ICollectionItem[];
+    deslock_films: ICollectionItem[];
 }
 
 // Create Directus client (server side only: the token must never reach the browser)
@@ -67,93 +67,6 @@ export async function getDirectusClient(authToken?: string) {
     return directus;
 }
 
-// Helper function to get projects with language filtering
-export async function getProjects(
-    language: "en" | "fr" = "en",
-    onlyFeatured = false,
-) {
-    try {
-        const projects = await directus.request(
-            readItems("projects", {
-                filter: {
-                    status: { _eq: "published" },
-                    // ...(onlyFeatured && { is_featured: { _eq: true } })
-                },
-                sort: ["sort", "date"],
-            }),
-        );
-
-        // Transform projects to match the expected format with language-specific fields
-        return projects.map(
-            (project: IProjectCollection) => ({
-                    id: project.id,
-                    title:
-                        language === "fr" && project.title_fr
-                            ? project.title_fr
-                            : project.title,
-                    description:
-                        language === "fr" && project.description_fr
-                            ? project.description_fr
-                            : project.description,
-                    date: project.date,
-                    github: project.github,
-                    imageUrl: project.image
-                        ? `/api/projects/image/${project.image}`
-                        : null,
-                    role:
-                        language === "fr" && project.role_fr
-                            ? project.role_fr
-                            : project.role,
-                    duration:
-                        language === "fr" && project.duration_fr
-                            ? project.duration_fr
-                            : project.duration,
-                    skills:
-                        language === "fr" && project.skills_fr
-                            ? project.skills_fr
-                            : project.skills,
-                    technologies:
-                        language === "fr" && project.technologies_fr
-                            ? project.technologies_fr
-                            : project.technologies,
-                    achievements:
-                        language === "fr" && project.achievements_fr
-                            ? project.achievements_fr
-                            : project.achievements,
-                    category: project.category,
-                    is_featured: project.is_featured,
-            }),
-        );
-    } catch (error) {
-        console.error("Error fetching projects from Directus:", error);
-
-        if (error instanceof Error) {
-            if (error.message.includes("401")) {
-                console.error(
-                    "Authentication failed: Check your DIRECTUS_WEBSITE_TOKEN",
-                );
-            } else if (error.message.includes("403")) {
-                console.error(
-                    "Access forbidden: Check role permissions for projects collection",
-                );
-            }
-        }
-
-        return [];
-    }
-}
-
-/** File id of the avatar of the "website" Directus user, or null. */
-export async function getAvatarFileId(): Promise<string | null> {
-    try {
-        const user = await directus.request(readMe({ fields: ["avatar"] }));
-        return (user?.avatar as string | null | undefined) || null;
-    } catch (error) {
-        console.error("[Directus] Error fetching the avatar id:", error);
-        return null;
-    }
-}
-
 // Helper function to get blog posts with language filtering
 export async function getBlogPosts(
     language: "en" | "fr" = "en",
@@ -162,7 +75,7 @@ export async function getBlogPosts(
 ) {
     try {
         const posts = await directus.request(
-            readItems("blog_posts", {
+            readItems(BLOG_COLLECTION, {
                 filter: {
                     status: { _eq: "published" },
                     ...(onlyFeatured && { is_featured: { _eq: true } }),
@@ -213,7 +126,7 @@ export async function getBlogPostBySlug(
 ) {
     try {
         const posts = await directus.request(
-            readItems("blog_posts", {
+            readItems(BLOG_COLLECTION, {
                 filter: {
                     status: { _eq: "published" },
                     slug: { _eq: slug },
@@ -266,7 +179,7 @@ export async function getMediaPosts(
 ) {
     try {
         const posts = await directus.request(
-            readItems("media_posts", {
+            readItems(MEDIA_COLLECTION, {
                 filter: {
                     status: { _eq: "published" },
                 },
@@ -305,7 +218,7 @@ export async function getMediaPostById(
 ) {
     try {
         const post = await directus.request(
-            readItems("media_posts", {
+            readItems(MEDIA_COLLECTION, {
                 filter: {
                     status: { _eq: "published" },
                     id: { _eq: id },

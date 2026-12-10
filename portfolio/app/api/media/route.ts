@@ -25,6 +25,7 @@
  * THE SOFTWARE.
  */
 
+import { MEDIA_COLLECTION } from "@/util/collections-config";
 import { getMediaPosts } from "@/util/directus";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -90,10 +91,10 @@ export async function POST(request: NextRequest) {
 
         // Create media post
         const newPost = await directus.request(
-            createItem("media_posts", {
-                title_en: formData.get("title_en") as string,
+            createItem(MEDIA_COLLECTION, {
+                title: formData.get("title_en") as string,
                 title_fr: formData.get("title_fr") as string,
-                caption_en: formData.get("caption_en") as string,
+                caption: formData.get("caption_en") as string,
                 caption_fr: formData.get("caption_fr") as string,
                 media_type: formData.get("media_type") as "image" | "video",
                 media: mediaId,

@@ -25,6 +25,7 @@
  * THE SOFTWARE.
  */
 
+import { BLOG_COLLECTION } from "@/util/collections-config";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { getBlogPostBySlug, getDirectusClient } from "@/util/directus";
@@ -81,7 +82,7 @@ export async function PATCH(
 
         // Find post by slug
         const posts = await directus.request(
-            readItems("blog_posts", {
+            readItems(BLOG_COLLECTION, {
                 filter: { slug: { _eq: slug } },
                 limit: 1,
             }),
@@ -115,12 +116,12 @@ export async function PATCH(
 
         // Update blog post
         const updateData: any = {
-            title_en: formData.get("title_en"),
+            title: formData.get("title_en"),
             title_fr: formData.get("title_fr"),
             slug: formData.get("slug"),
-            excerpt_en: formData.get("excerpt_en"),
+            excerpt: formData.get("excerpt_en"),
             excerpt_fr: formData.get("excerpt_fr"),
-            content_en: formData.get("content_en"),
+            content: formData.get("content_en"),
             content_fr: formData.get("content_fr"),
             category: formData.get("category") || null,
             tags: tags,
@@ -134,7 +135,7 @@ export async function PATCH(
         }
 
         const updatedPost = await directus.request(
-            updateItem("blog_posts", postId, updateData),
+            updateItem(BLOG_COLLECTION, postId, updateData),
         );
 
         return NextResponse.json(updatedPost);
@@ -169,7 +170,7 @@ export async function DELETE(
 
         // Find post by slug
         const posts = await directus.request(
-            readItems("blog_posts", {
+            readItems(BLOG_COLLECTION, {
                 filter: { slug: { _eq: slug } },
                 limit: 1,
             }),
@@ -185,7 +186,7 @@ export async function DELETE(
         const postId = posts[0].id;
 
         // Delete the post
-        await directus.request(deleteItem("blog_posts", postId));
+        await directus.request(deleteItem(BLOG_COLLECTION, postId));
 
         return NextResponse.json({ success: true });
     } catch (error) {

@@ -11,7 +11,12 @@
 import "server-only";
 
 const DEFAULT_SITE_URL = "https://deslock.fr";
-const DEFAULT_DIRECTUS_URL = "https://my-api.deslock.fr";
+/**
+ * In the cluster, "directus" is a Service of the site namespace that points at
+ * the Directus Service (k8s/cluster/directus-service.example.yaml): the API is
+ * never exposed publicly and its real address stays out of this repository.
+ */
+const DEFAULT_DIRECTUS_URL = "http://directus";
 
 function withoutTrailingSlash(url: string): string {
     return url.replace(/\/+$/, "");
@@ -26,7 +31,7 @@ export function getSiteUrl(): string {
     );
 }
 
-/** Base URL of the Directus API, e.g. https://my-api.deslock.fr (no trailing slash). */
+/** Base URL of the Directus API, e.g. http://directus (no trailing slash). */
 export function getDirectusUrl(): string {
     return withoutTrailingSlash(
         process.env.DIRECTUS_URL ||
