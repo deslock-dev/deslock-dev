@@ -145,7 +145,10 @@ jobs:
         run: |
           kubectl -n "$NAMESPACE" get pods,deploy,svc -o wide || true
           kubectl -n "$NAMESPACE" get events --sort-by=.metadata.creationTimestamp --field-selector type=Warning | tail -20 || true
-          kubectl -n "$NAMESPACE" logs -l app.kubernetes.io/component=web --tail=100 --all-containers || true
+          # The repository is public, so are these logs: only the last lines, and
+          # nothing that looks like an internal address
+          kubectl -n "$NAMESPACE" logs -l app.kubernetes.io/component=web --tail=30 --all-containers \
+            | sed -E 's#https?://[^ /"]+#<url>#g' || true
 
       - name: Smoke tests on the public site
         if: vars.PUBLIC_SITE_URL != ''

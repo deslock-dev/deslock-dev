@@ -1,0 +1,25 @@
+# EXAMPLE - applied once per namespace by an admin, never by the deploy workflow.
+# The site reads Directus at http://directus (DIRECTUS_URL). This Service gives
+# that name to the Directus Service of the cluster, so the API needs no public
+# DNS and its real address stays out of this public repository.
+#
+# Fill in the real target, then:
+#   kubectl apply -n deslock-prod -f directus-service.yaml
+#   kubectl apply -n deslock-staging -f directus-service.yaml   (target: the staging Directus)
+#
+# If the Directus namespace has NetworkPolicies, allow ingress from the
+# deslock-prod / deslock-staging namespaces to the Directus pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: directus
+  labels:
+    app.kubernetes.io/part-of: deslock
+    app.kubernetes.io/component: directus-link
+spec:
+  type: ExternalName
+  externalName: <directus-service>.<directus-namespace>.svc.cluster.local
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

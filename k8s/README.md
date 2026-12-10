@@ -9,7 +9,7 @@ GitHub (staging/main) ──build.yaml──▶ ghcr.io/deslock-dev/deslock-dev:
                                               │
 Visiteur ─▶ Cloudflare (SSL Full) ─▶ Traefik (IngressRoute, certificat par défaut) ─▶ Service ─▶ Pod web :3000
                                                                                     │
-                                                                       Directus my-api (côté serveur)
+                                                          Service directus ─▶ Directus (côté serveur, pas de DNS public)
 ```
 
 ## Fichiers
@@ -17,6 +17,7 @@ Visiteur ─▶ Cloudflare (SSL Full) ─▶ Traefik (IngressRoute, certificat p
 | Fichier | Rôle | Appliqué par |
 | --- | --- | --- |
 | `cluster/namespaces.yaml` | Namespaces `deslock-prod` et `deslock-staging` | Admin, une fois |
+| `cluster/directus-service.example.yaml` | Service `directus` (ExternalName) de chaque namespace vers le Service Directus du cluster. La vraie cible reste hors du dépôt | Admin, une fois par namespace |
 | `cluster/traefik-config.example.yaml` | IP réelle des visiteurs derrière Cloudflare (Traefik k3s). **Partagé avec les autres apps** : à fusionner | Admin, optionnel |
 | `rbac/deployer.yaml` | Compte `github-deployer` par namespace : sans suppression, sans exec, sans droits sur le cluster | Admin, une fois |
 | `rbac/make-kubeconfig.sh` | Produit le secret `KUBE_CONFIG` de chaque environnement | Admin, une fois |
@@ -45,7 +46,7 @@ Promotion en fast-forward, sans merge commit : voir [../ops/BRANCHES.md](../ops/
 | Nom | staging | production | Contenu |
 | --- | --- | --- | --- |
 | `KUBE_CONFIG` | requis | requis | `NAMESPACE=deslock-<env> ./k8s/rbac/make-kubeconfig.sh https://<api>:6443` |
-| `DIRECTUS_WEBSITE_TOKEN` | requis | requis | Token statique de l'utilisateur Directus « website » (lecture des éléments publiés et de `directus_files` uniquement). En staging, il est créé et envoyé ici par `scripts/refresh-staging.sh` du dépôt my-api |
+| `DIRECTUS_WEBSITE_TOKEN` | requis | requis | Token statique de l'utilisateur Directus « Deslock website » (lecture des éléments publiés des collections `deslock_*` et des fichiers du dossier Deslock uniquement), créé par `portfolio/directus/setup.mjs` |
 | `GHCR_PULL_TOKEN`, `GHCR_PULL_USER` | optionnel | optionnel | Seulement si le paquet GHCR est privé (PAT classique `read:packages`) |
 
 **Variables**
@@ -53,7 +54,7 @@ Promotion en fast-forward, sans merge commit : voir [../ops/BRANCHES.md](../ops/
 | Nom | staging | production | Exemple |
 | --- | --- | --- | --- |
 | `PUBLIC_SITE_URL` | requis | requis | `https://staging.deslock.fr` / `https://deslock.fr` |
-| `DIRECTUS_URL` | requis | requis | `https://my-api-staging.deslock.fr` / `https://my-api.deslock.fr` (le Directus de staging est une copie de la prod : dépôt my-api, `k8s/README.md`) |
+| `DIRECTUS_URL` | requis | requis | `http://directus` : le Service `directus` du namespace (`cluster/directus-service.example.yaml`), qui pointe vers le Directus de staging ou de production |
 | `SITE_NOINDEX` | `true` | `false` | `true` ajoute `X-Robots-Tag: noindex` sur toutes les pages |
 | `GOOGLE_SITE_VERIFICATION` | — | optionnel | Code de la Search Console |
 | `IMAGE_PLATFORMS` (variable du dépôt) | | | `linux/amd64` par défaut, `linux/amd64,linux/arm64` pour des nœuds ARM |
@@ -79,7 +80,7 @@ Promotion en fast-forward, sans merge commit : voir [../ops/BRANCHES.md](../ops/
 
 ## Certificat Cloudflare Origin (plus tard)
 
-Avec le mode « Full », Cloudflare chiffre jusqu'au serveur mais ne vérifie pas le certificat. « Full (strict) » avec un certificat Origin ferme cette faille. Le dépôt my-api suit la même démarche, avec le même certificat.
+Avec le mode « Full », Cloudflare chiffre jusqu'au serveur mais ne vérifie pas le certificat. « Full (strict) » avec un certificat Origin ferme cette faille.
 
 1. Cloudflare → SSL/TLS → Origin Server → Create Certificate, pour `deslock.fr` et `*.deslock.fr` (15 ans par défaut). Garder la clé dans le gestionnaire de mots de passe.
 2. Le mettre dans chaque namespace :
@@ -117,7 +118,9 @@ Redéployer sans changer de code (par exemple après avoir changé une Variable)
 | « Secret deslock-tls is missing » | IngressRoute passée au certificat Origin sans le Secret dans ce namespace | « Certificat Cloudflare Origin (plus tard) », étape 2 |
 | `ImagePullBackOff` (401) | Paquet GHCR privé sans `GHCR_PULL_TOKEN` | Étape 6 |
 | Erreur 526 Cloudflare | Mode Full (strict) avec le certificat par défaut de Traefik | Repasser en « Full », ou installer le certificat Origin |
-| Images de projets en 404 | Fichiers absents du volume Directus | `docs/STORAGE.md` du dépôt my-api |
+| Pages de collections vides, `[collections] … FORBIDDEN` dans les logs | Collections absentes ou token sans droits | `node portfolio/directus/setup.mjs` (voir `portfolio/directus/README.md`) |
+| `[collections] … fetch failed` dans les logs | Service `directus` absent du namespace, ou NetworkPolicy du namespace Directus qui bloque | `cluster/directus-service.example.yaml` |
+| Couvertures ou images en 404 | Fichiers absents du stockage Directus, ou hors du dossier Deslock | Vérifier le dossier du fichier dans Directus |
 | `invalid Kustomization … newTag` | Tag non mis entre guillemets (un SHA fait de chiffres est lu comme un nombre) | Le workflow met le tag entre guillemets ; garder le `sed` tel quel |
 | Les visiteurs ont tous la même IP (limites par IP) | Traefik voit l'IP de Cloudflare | `cluster/traefik-config.example.yaml` |
 

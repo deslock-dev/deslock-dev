@@ -43,7 +43,7 @@ Then add the Secrets and Variables of k8s/README.md, for example:
   gh secret set KUBE_CONFIG --env staging < <(NAMESPACE=deslock-staging ./k8s/rbac/make-kubeconfig.sh https://<api>:6443)
   gh secret set DIRECTUS_WEBSITE_TOKEN --env staging
   gh variable set PUBLIC_SITE_URL --env staging --body https://staging.deslock.fr
-  gh variable set DIRECTUS_URL    --env staging --body https://my-api.deslock.fr
+  gh variable set DIRECTUS_URL    --env staging --body http://directus
   gh variable set SITE_NOINDEX    --env staging --body true
   (same for --env production with https://deslock.fr and SITE_NOINDEX=false)
 EOF
