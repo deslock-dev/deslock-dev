@@ -28,11 +28,20 @@ import {
 
 const args = new Set(process.argv.slice(2));
 if (args.has("--help") || args.has("-h")) {
-    console.log("DIRECTUS_URL=... DIRECTUS_ADMIN_TOKEN=... node directus/setup.mjs [--apply] [--rotate-token]");
+    console.log("DIRECTUS_URL=... DIRECTUS_ADMIN_TOKEN=... node directus/setup.mjs [--apply] [--rotate-token] [--restrict-files]");
+    console.log("  --restrict-files      other policies that read every file stop seeing the Deslock folder");
+    console.log("  --admin-email <email> create the account used on /admin, with the Deslock admin role");
     process.exit(0);
 }
 const APPLY = args.has("--apply");
 const ROTATE_TOKEN = args.has("--rotate-token");
+const RESTRICT_FILES = args.has("--restrict-files");
+const argv = process.argv.slice(2);
+const ADMIN_EMAIL = argv.includes("--admin-email") ? argv[argv.indexOf("--admin-email") + 1] : null;
+if (argv.includes("--admin-email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADMIN_EMAIL || "")) {
+    console.error("--admin-email needs an e-mail address");
+    process.exit(1);
+}
 const BASE = (process.env.DIRECTUS_URL || "http://localhost:8055").replace(/\/+$/, "");
 const TOKEN = process.env.DIRECTUS_ADMIN_TOKEN;
 if (!TOKEN) {
@@ -145,7 +154,10 @@ async function ensureCollections(folderId) {
         }
         for (const field of fields.filter((f) => f.file)) {
             if (APPLY || (await exists(`/collections/${collection}`))) await ensureRelation(collection, field.field);
-            else console.log(`  (dry run) relation ${collection}.${field.field} -> directus_files`);
+            else {
+                changes += 1;
+                console.log(`  (dry run) relation ${collection}.${field.field} -> directus_files`);
+            }
         }
     }
 }
@@ -211,10 +223,46 @@ async function ensureWebsiteUser(roleId) {
     return APPLY ? token : null;
 }
 
+/**
+ * Account of /admin: created with the Deslock admin role and a random password,
+ * shown once. An existing account keeps its password; its role is only reported.
+ */
+async function ensureAdminUser(email, roleId) {
+    const [user] = await get(`/users${query({ email: { _eq: email } }, "&fields=id,role,status")}`);
+    if (user) {
+        if (user.role !== roleId) {
+            warnings.push(`${email} exists with another role: give it the "${ROLE_ADMIN}" role in the Directus app if it is the /admin account.`);
+        }
+        return null;
+    }
+    const password = randomBytes(18).toString("base64url");
+    await change(`user ${email} (${ROLE_ADMIN})`, "POST", "/users", {
+        email,
+        password,
+        role: roleId,
+        status: "active",
+        first_name: "Deslock",
+    });
+    return APPLY ? password : null;
+}
+
 // ---------------------------------------------------------------- isolation checks (read only)
 
-/** Policies other than ours that can read our collections, or every file. */
-async function checkIsolation(ourPolicyIds) {
+/**
+ * Files rule that hides the Deslock folder. "folder != X" alone would also hide
+ * the files without a folder (NULL != X is not true in SQL), so keep them.
+ */
+function withoutFolder(rule, folderId) {
+    const exclusion = { _or: [{ folder: { _null: true } }, { folder: { _neq: folderId } }] };
+    return rule && Object.keys(rule).length ? { _and: [rule, exclusion] } : exclusion;
+}
+
+/**
+ * Policies other than ours that can read our collections, or every file. With
+ * --restrict-files, the second ones stop seeing the Deslock folder (their own
+ * rules are kept).
+ */
+async function checkIsolation(ourPolicyIds, folderId) {
     const policies = await get(`/policies?fields=id,name&limit=-1`);
     const names = Object.fromEntries(policies.map((p) => [p.id, p.name]));
     const permissions = await get(
@@ -225,8 +273,16 @@ async function checkIsolation(ourPolicyIds) {
         const who = permission.policy ? `policy "${names[permission.policy] ?? permission.policy}"` : "the public";
         if (permission.collection === "directus_files") {
             const rule = JSON.stringify(permission.permissions ?? {});
-            if (!rule.includes('"folder"')) {
-                warnings.push(`${who} reads every file, those of the "${FOLDER_NAME}" folder included: filter it on its own folder.`);
+            if (rule.includes('"folder"')) continue;
+            if (RESTRICT_FILES) {
+                const permissions = withoutFolder(permission.permissions, folderId);
+                await change(`${who}: read directus_files outside the "${FOLDER_NAME}" folder`, "PATCH", `/permissions/${permission.id}`, {
+                    permissions,
+                });
+            } else {
+                warnings.push(
+                    `${who} reads every file, those of the "${FOLDER_NAME}" folder included: run again with --restrict-files, or filter it on its own folder.`,
+                );
             }
         } else {
             warnings.push(`${who} can read ${permission.collection}.`);
@@ -285,25 +341,48 @@ async function main() {
         icon: "public",
         description: "Server of the Deslock site (static token)",
     });
-    await ensureRole(ROLE_ADMIN, adminPolicy, { icon: "edit_note", description: "Edits the Deslock site" });
+    const adminRole = await ensureRole(ROLE_ADMIN, adminPolicy, { icon: "edit_note", description: "Edits the Deslock site" });
     const token = await ensureWebsiteUser(websiteRole);
+    const adminPassword = ADMIN_EMAIL ? await ensureAdminUser(ADMIN_EMAIL, adminRole) : null;
 
-    if (!websitePolicy.startsWith("<")) await checkIsolation([websitePolicy, adminPolicy]);
+    // Also in a dry run: the other policies already exist, ours are skipped by id
+    await checkIsolation(
+        [websitePolicy, adminPolicy].filter((id) => !id.startsWith("<")),
+        folderId,
+    );
 
     console.log(`\n${changes} change(s)${APPLY ? " applied" : " to apply"}.`);
     if (token) {
         console.log("\nDIRECTUS_WEBSITE_TOKEN (shown once, store it as a secret now):\n" + token);
     }
+    if (adminPassword) {
+        console.log(
+            `\nPassword of ${ADMIN_EMAIL} (shown once): ${adminPassword}\nLog in to the Directus app, change it and turn on two-factor authentication.`,
+        );
+    }
     if (warnings.length) {
         console.log("\nTo check:");
         for (const warning of warnings) console.log(`  - ${warning}`);
     }
-    console.log(
-        `\nNext: give the "${ROLE_ADMIN}" role to the account used on /admin (Directus app, User Directory).`,
-    );
+    if (!ADMIN_EMAIL) {
+        console.log(
+            `\nNext: give the "${ROLE_ADMIN}" role to the account used on /admin (--admin-email <email>, or in the Directus app).`,
+        );
+    }
 }
 
 main().catch((error) => {
-    console.error(`\n${error.message}`);
+    // fetch() only says "fetch failed": the reason is in error.cause
+    const cause = error.cause?.code || error.cause?.message;
+    console.error(`\n${error.message}${cause ? ` (${cause})` : ""}`);
+    if (error.status === 401) {
+        console.error("The token is not valid on this Directus: generated on another instance, or not saved (Save after generating it).");
+    }
+    if (error.status === 403) {
+        console.error("The token works but its user is not an administrator of this Directus.");
+    }
+    if (cause === "ECONNREFUSED" || cause === "ENOTFOUND") {
+        console.error(`Nothing answers at ${BASE}: is the Directus URL right, and the port-forward still running?`);
+    }
     process.exit(1);
 });

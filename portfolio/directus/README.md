@@ -30,8 +30,8 @@ Le script peut être relancé : il ne crée que ce qui manque et remet les permi
 
 Ensuite :
 
-1. Donner le rôle **Deslock admin** au compte utilisé sur `/admin` (Directus, User Directory). La connexion à `/admin` exige l'accès à l'application Directus.
-2. Lire la section « To check » en fin de sortie. Elle liste les autres politiques qui lisent les collections `deslock_*`, ou tous les fichiers sans filtre de dossier. Sur une instance partagée, chaque site doit filtrer `directus_files` sur son propre dossier, sinon il peut lire les fichiers de Deslock.
+1. Compte de `/admin` : `--admin-email <e-mail>` le crée avec le rôle **Deslock admin** et un mot de passe aléatoire, affiché une seule fois. Se connecter ensuite à l'application Directus pour changer ce mot de passe et activer la 2FA. Un compte qui existe déjà n'est jamais modifié : si son rôle est différent, le script le signale. La connexion à `/admin` exige l'accès à l'application Directus.
+2. Lire la section « To check » en fin de sortie (aussi en simulation). Elle liste les autres politiques qui lisent les collections `deslock_*`, ou tous les fichiers sans filtre de dossier : sur une instance partagée, ces dernières peuvent lire les fichiers de Deslock. `--restrict-files` leur ajoute « dossier vide ou différent de Deslock », en gardant leurs règles. Un simple `folder ≠ Deslock` cacherait aussi les fichiers sans dossier (en SQL, `NULL ≠ x` n'est pas vrai).
 
 ## Vérifié
 
@@ -41,4 +41,5 @@ Sur un Directus 11.10.2 local avec une collection, un fichier et une politique d
 | --- | --- |
 | Deslock website | Lit les éléments publiés (pas les brouillons) et les fichiers du dossier. Refusé (403) sur l'autre collection, l'autre fichier, `/users` et toute écriture |
 | Deslock admin | Gère les collections `deslock_*`. Ses envois arrivent dans le dossier Deslock, sortir un fichier du dossier est refusé (400), l'autre collection et l'autre fichier sont refusés (403) |
+| Autre site, après `--restrict-files` | Lit toujours ses fichiers à la racine et dans son dossier, plus aucun fichier du dossier Deslock (403) |
 | Site | Pages de catégories, page À propos et couvertures rendues. La couverture d'un fichier hors dossier répond 404 |
