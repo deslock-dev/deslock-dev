@@ -110,8 +110,17 @@ jobs:
       - name: Application secrets (GitHub Secrets)
         env:
           DIRECTUS_WEBSITE_TOKEN: ${{ secrets.DIRECTUS_WEBSITE_TOKEN }}
+          # Steam / MyAnimeList sync (optional: a source without its secrets is skipped).
+          # The account ids are secrets too, so they are masked in these public logs.
+          DIRECTUS_SYNC_TOKEN: ${{ secrets.DIRECTUS_SYNC_TOKEN }}
+          SYNC_CRON_SECRET: ${{ secrets.SYNC_CRON_SECRET }}
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          STEAM_ID: ${{ secrets.STEAM_ID }}
+          MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          MAL_USERNAME: ${{ secrets.MAL_USERNAME }}
         run: |
           required="DIRECTUS_WEBSITE_TOKEN"
+          optional="DIRECTUS_SYNC_TOKEN SYNC_CRON_SECRET STEAM_API_KEY STEAM_ID MAL_CLIENT_ID MAL_USERNAME"
           args=()
           for name in $required; do
             if [ -z "${!name}" ]; then
@@ -120,6 +129,14 @@ jobs:
             fi
             args+=(--from-literal="$name=${!name}")
           done
+          for name in $optional; do
+            if [ -n "${!name}" ]; then
+              args+=(--from-literal="$name=${!name}")
+            fi
+          done
+          if [ -z "$DIRECTUS_SYNC_TOKEN" ] || [ -z "$SYNC_CRON_SECRET" ]; then
+            echo "Sync: DIRECTUS_SYNC_TOKEN or SYNC_CRON_SECRET not set, the nightly sync does nothing"
+          fi
           kubectl -n "$NAMESPACE" create secret generic "$APP-app" "${args[@]}" \
             --dry-run=client -o yaml | kubectl apply -f -
 

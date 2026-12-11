@@ -39,4 +39,13 @@ export interface ICollectionItem {
     chapters?: number | null;
     seasons?: number | null;
     director?: string | null;
+
+    /** Synchronization (util/sync): where the item comes from, and its id there */
+    source?: "steam" | "mal" | null;
+    external_id?: string | null;
+    synced_at?: string | null;
+    /** true: the synchronization never changes the progress */
+    progress_locked?: boolean | null;
+    /** Steam play time, in minutes (video games only) */
+    playtime_minutes?: number | null;
 }

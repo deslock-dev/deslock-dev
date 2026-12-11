@@ -25,7 +25,9 @@ export default function CollectionCard({
               : item.director
                 ? item.director
                 : null;
-    const meta = [metaInfo, item.year].filter(Boolean).join(" · ") || null;
+    // Steam play time, rounded: "42 h"
+    const playtime = item.playtimeMinutes && item.playtimeMinutes >= 60 ? `${Math.round(item.playtimeMinutes / 60)} h` : null;
+    const meta = [metaInfo, item.year, playtime].filter(Boolean).join(" · ") || null;
 
     return (
         <div className="group relative overflow-hidden rounded-xl border border-purple-500/15 bg-purple-900/5 p-5 backdrop-blur-sm transition-all duration-500 hover:border-blue-400/30 hover:bg-purple-900/15 hover:shadow-[0_0_30px_rgba(99,102,241,0.12)] dark:border-purple-400/10 dark:bg-purple-950/20">
