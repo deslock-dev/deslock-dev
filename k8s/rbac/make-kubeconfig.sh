@@ -20,6 +20,23 @@ if [ -z "$SERVER" ]; then
 fi
 
 secret="${ACCOUNT}-token"
+context="$(kubectl config current-context 2>/dev/null || echo none)"
+
+# Clear errors before waiting for the token: wrong cluster, missing namespace,
+# missing Secret (kubectl talks to the current context, often a local cluster)
+if ! kubectl get namespace "$NAMESPACE" >/dev/null 2>&1; then
+    if ! kubectl version >/dev/null 2>&1; then
+        echo "Cannot reach the cluster of the kubectl context \"$context\": export KUBECONFIG=<admin kubeconfig> first" >&2
+    else
+        echo "Namespace $NAMESPACE not found in the kubectl context \"$context\": wrong cluster, or apply k8s/cluster/namespaces.yaml and k8s/rbac/deployer.yaml first" >&2
+    fi
+    exit 1
+fi
+if ! kubectl -n "$NAMESPACE" get secret "$secret" >/dev/null 2>&1; then
+    echo "Secret $NAMESPACE/$secret not found (context \"$context\"): apply k8s/rbac/deployer.yaml first" >&2
+    exit 1
+fi
+
 # The token is filled in by Kubernetes a moment after the Secret is created
 for _ in $(seq 1 30); do
     token="$(kubectl -n "$NAMESPACE" get secret "$secret" -o jsonpath='{.data.token}' 2>/dev/null || true)"
