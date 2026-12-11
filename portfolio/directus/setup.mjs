@@ -307,6 +307,12 @@ main().catch((error) => {
     // fetch() only says "fetch failed": the reason is in error.cause
     const cause = error.cause?.code || error.cause?.message;
     console.error(`\n${error.message}${cause ? ` (${cause})` : ""}`);
+    if (error.status === 401) {
+        console.error("The token is not valid on this Directus: generated on another instance, or not saved (Save after generating it).");
+    }
+    if (error.status === 403) {
+        console.error("The token works but its user is not an administrator of this Directus.");
+    }
     if (cause === "ECONNREFUSED" || cause === "ENOTFOUND") {
         console.error(`Nothing answers at ${BASE}: is the Directus URL right, and the port-forward still running?`);
     }
