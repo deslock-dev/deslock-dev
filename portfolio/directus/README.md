@@ -30,7 +30,7 @@ Le script peut être relancé : il ne crée que ce qui manque et remet les permi
 
 Ensuite :
 
-1. Donner le rôle **Deslock admin** au compte utilisé sur `/admin` (Directus, User Directory). La connexion à `/admin` exige l'accès à l'application Directus.
+1. Compte de `/admin` : `--admin-email <e-mail>` le crée avec le rôle **Deslock admin** et un mot de passe aléatoire, affiché une seule fois. Se connecter ensuite à l'application Directus pour changer ce mot de passe et activer la 2FA. Un compte qui existe déjà n'est jamais modifié : si son rôle est différent, le script le signale. La connexion à `/admin` exige l'accès à l'application Directus.
 2. Lire la section « To check » en fin de sortie (aussi en simulation). Elle liste les autres politiques qui lisent les collections `deslock_*`, ou tous les fichiers sans filtre de dossier : sur une instance partagée, ces dernières peuvent lire les fichiers de Deslock. `--restrict-files` leur ajoute « dossier vide ou différent de Deslock », en gardant leurs règles. Un simple `folder ≠ Deslock` cacherait aussi les fichiers sans dossier (en SQL, `NULL ≠ x` n'est pas vrai).
 
 ## Vérifié

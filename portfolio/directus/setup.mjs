@@ -29,12 +29,19 @@ import {
 const args = new Set(process.argv.slice(2));
 if (args.has("--help") || args.has("-h")) {
     console.log("DIRECTUS_URL=... DIRECTUS_ADMIN_TOKEN=... node directus/setup.mjs [--apply] [--rotate-token] [--restrict-files]");
-    console.log("  --restrict-files  other policies that read every file stop seeing the Deslock folder");
+    console.log("  --restrict-files      other policies that read every file stop seeing the Deslock folder");
+    console.log("  --admin-email <email> create the account used on /admin, with the Deslock admin role");
     process.exit(0);
 }
 const APPLY = args.has("--apply");
 const ROTATE_TOKEN = args.has("--rotate-token");
 const RESTRICT_FILES = args.has("--restrict-files");
+const argv = process.argv.slice(2);
+const ADMIN_EMAIL = argv.includes("--admin-email") ? argv[argv.indexOf("--admin-email") + 1] : null;
+if (argv.includes("--admin-email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADMIN_EMAIL || "")) {
+    console.error("--admin-email needs an e-mail address");
+    process.exit(1);
+}
 const BASE = (process.env.DIRECTUS_URL || "http://localhost:8055").replace(/\/+$/, "");
 const TOKEN = process.env.DIRECTUS_ADMIN_TOKEN;
 if (!TOKEN) {
@@ -216,6 +223,29 @@ async function ensureWebsiteUser(roleId) {
     return APPLY ? token : null;
 }
 
+/**
+ * Account of /admin: created with the Deslock admin role and a random password,
+ * shown once. An existing account keeps its password; its role is only reported.
+ */
+async function ensureAdminUser(email, roleId) {
+    const [user] = await get(`/users${query({ email: { _eq: email } }, "&fields=id,role,status")}`);
+    if (user) {
+        if (user.role !== roleId) {
+            warnings.push(`${email} exists with another role: give it the "${ROLE_ADMIN}" role in the Directus app if it is the /admin account.`);
+        }
+        return null;
+    }
+    const password = randomBytes(18).toString("base64url");
+    await change(`user ${email} (${ROLE_ADMIN})`, "POST", "/users", {
+        email,
+        password,
+        role: roleId,
+        status: "active",
+        first_name: "Deslock",
+    });
+    return APPLY ? password : null;
+}
+
 // ---------------------------------------------------------------- isolation checks (read only)
 
 /**
@@ -311,8 +341,9 @@ async function main() {
         icon: "public",
         description: "Server of the Deslock site (static token)",
     });
-    await ensureRole(ROLE_ADMIN, adminPolicy, { icon: "edit_note", description: "Edits the Deslock site" });
+    const adminRole = await ensureRole(ROLE_ADMIN, adminPolicy, { icon: "edit_note", description: "Edits the Deslock site" });
     const token = await ensureWebsiteUser(websiteRole);
+    const adminPassword = ADMIN_EMAIL ? await ensureAdminUser(ADMIN_EMAIL, adminRole) : null;
 
     // Also in a dry run: the other policies already exist, ours are skipped by id
     await checkIsolation(
@@ -324,13 +355,20 @@ async function main() {
     if (token) {
         console.log("\nDIRECTUS_WEBSITE_TOKEN (shown once, store it as a secret now):\n" + token);
     }
+    if (adminPassword) {
+        console.log(
+            `\nPassword of ${ADMIN_EMAIL} (shown once): ${adminPassword}\nLog in to the Directus app, change it and turn on two-factor authentication.`,
+        );
+    }
     if (warnings.length) {
         console.log("\nTo check:");
         for (const warning of warnings) console.log(`  - ${warning}`);
     }
-    console.log(
-        `\nNext: give the "${ROLE_ADMIN}" role to the account used on /admin (Directus app, User Directory).`,
-    );
+    if (!ADMIN_EMAIL) {
+        console.log(
+            `\nNext: give the "${ROLE_ADMIN}" role to the account used on /admin (--admin-email <email>, or in the Directus app).`,
+        );
+    }
 }
 
 main().catch((error) => {
