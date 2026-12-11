@@ -304,6 +304,11 @@ async function main() {
 }
 
 main().catch((error) => {
-    console.error(`\n${error.message}`);
+    // fetch() only says "fetch failed": the reason is in error.cause
+    const cause = error.cause?.code || error.cause?.message;
+    console.error(`\n${error.message}${cause ? ` (${cause})` : ""}`);
+    if (cause === "ECONNREFUSED" || cause === "ENOTFOUND") {
+        console.error(`Nothing answers at ${BASE}: is the Directus URL right, and the port-forward still running?`);
+    }
     process.exit(1);
 });
