@@ -135,6 +135,15 @@ export function parseItemForm(category: CategoryKey, form: FormData): Partial<IC
         }
     }
 
+    // Synchronized categories: link to the Steam / MyAnimeList entry, progress lock
+    if (config.sync) {
+        const externalId = text(form, "external_id", 20);
+        if (externalId && !/^\d+$/.test(externalId)) throw new ValidationError("external_id must be a number");
+        payload.external_id = externalId;
+        payload.source = externalId ? config.sync : null;
+        payload.progress_locked = form.get("progress_locked") === "on";
+    }
+
     if (form.get("remove_cover") === "true") payload.cover = null;
     return payload;
 }

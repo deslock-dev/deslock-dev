@@ -47,6 +47,10 @@ Promotion en fast-forward, sans merge commit : voir [../ops/BRANCHES.md](../ops/
 | --- | --- | --- | --- |
 | `KUBE_CONFIG` | requis | requis | `NAMESPACE=deslock-<env> ./k8s/rbac/make-kubeconfig.sh https://<api>:6443` |
 | `DIRECTUS_WEBSITE_TOKEN` | requis | requis | Token statique de l'utilisateur Directus « Deslock website » (lecture des éléments publiés des collections `deslock_*` et des fichiers du dossier Deslock uniquement), créé par `portfolio/directus/setup.mjs` |
+| `DIRECTUS_SYNC_TOKEN` | optionnel | optionnel | Token de l'utilisateur Directus « Deslock sync » (`setup.mjs`). Sans lui, la synchronisation Steam / MyAnimeList ne fait rien |
+| `SYNC_CRON_SECRET` | optionnel | optionnel | Secret de l'appel nocturne de `/api/sync` par la CronJob : `openssl rand -hex 32 \| gh secret set SYNC_CRON_SECRET --env <env>`. Sans lui, la CronJob s'arrête sans rien faire |
+| `STEAM_API_KEY`, `STEAM_ID` | optionnel | optionnel | Clé Web API Steam et SteamID64 (17 chiffres) du compte. Profil public, « Détails des jeux » publics |
+| `MAL_CLIENT_ID`, `MAL_USERNAME` | optionnel | optionnel | Client ID d'une application MyAnimeList (API v2) et nom d'utilisateur. Listes publiques |
 | `GHCR_PULL_TOKEN`, `GHCR_PULL_USER` | optionnel | optionnel | Seulement si le paquet GHCR est privé (PAT classique `read:packages`) |
 
 **Variables**
@@ -96,6 +100,20 @@ Avec le mode « Full », Cloudflare chiffre jusqu'au serveur mais ne vérifie pa
    ```
    Le workflow vérifie alors que ce Secret existe avant de déployer.
 4. Déployer (staging, puis prod), puis passer Cloudflare en **Full (strict)**.
+
+## Synchronisation Steam / MyAnimeList
+
+La CronJob `deslock-sync` (`base/sync-cronjob.yaml`) appelle chaque nuit à 4 h 17 (Europe/Paris) `POST http://deslock-web/api/sync` avec `SYNC_CRON_SECRET`. Le travail est fait par le site (`portfolio/util/sync`). Elle est suspendue en staging (patch de `staging/kustomization.yaml`) : la synchronisation s'y lance à la main depuis `/admin`.
+
+Les identifiants de compte (`STEAM_ID`, `MAL_USERNAME`) sont des Secrets et non des Variables : ils sont ainsi masqués dans les logs publics d'Actions.
+
+Le compte `github-deployer` doit pouvoir gérer les CronJobs : après une mise à jour de `rbac/deployer.yaml`, le réappliquer (admin du cluster) **avant** le déploiement :
+
+```bash
+kubectl apply -f k8s/rbac/deployer.yaml
+kubectl -n deslock-prod create job --from=cronjob/deslock-sync sync-now   # lancer une synchronisation tout de suite
+kubectl -n deslock-prod logs job/sync-now
+```
 
 ## Exploitation
 

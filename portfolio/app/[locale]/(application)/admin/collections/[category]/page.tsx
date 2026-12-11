@@ -13,7 +13,8 @@ import { Plus } from "lucide-react";
 import { getAuthToken } from "../../auth";
 import CategoryTabs, { CATEGORY_LABELS } from "../category-tabs";
 import ItemsList from "../items-list";
-import { categoryBySlug } from "@/util/collections-config";
+import SyncPanel from "../sync-panel";
+import { CATEGORIES, categoryBySlug } from "@/util/collections-config";
 import { adminListItems, directusError } from "@/util/collections-admin";
 
 export default async function AdminCategoryPage({
@@ -53,6 +54,8 @@ export default async function AdminCategoryPage({
             </div>
 
             <CategoryTabs locale={locale} active={category} />
+
+            {CATEGORIES[category].sync && <SyncPanel source={CATEGORIES[category].sync} />}
 
             {error ? (
                 <div className="rounded-lg bg-red-500/10 px-4 py-3 text-red-500">

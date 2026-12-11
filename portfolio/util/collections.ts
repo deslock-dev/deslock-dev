@@ -58,6 +58,7 @@ export function toCollectionItem(raw: ICollectionItem, locale: Locale): Collecti
         chapters: raw.chapters ?? null,
         seasons: raw.seasons ?? null,
         director: raw.director ?? null,
+        playtimeMinutes: raw.playtime_minutes ?? null,
     };
 }
 
@@ -68,7 +69,7 @@ export async function getCollection(category: CategoryKey, locale: Locale): Prom
         const rows = (await directus.request(
             // The collection name comes from CATEGORIES, never from the request
             readItems(config.collection as never, {
-                fields: [...BASE_FIELDS, ...config.extras],
+                fields: [...BASE_FIELDS, ...config.extras, ...(config.sync === "steam" ? ["playtime_minutes"] : [])],
                 filter: { status: { _eq: "published" } },
                 // Typed as never: the collection is only known at runtime
                 sort: ["sort", "title"] as never,

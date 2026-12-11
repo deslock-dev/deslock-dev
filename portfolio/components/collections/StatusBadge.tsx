@@ -20,6 +20,10 @@ const statusColors: Record<string, string> = {
         "border-blue-500/40 bg-blue-500/20 text-blue-800 dark:text-blue-300",
     plan_to_read:
         "border-blue-500/40 bg-blue-500/20 text-blue-800 dark:text-blue-300",
+    played:
+        "border-indigo-500/40 bg-indigo-500/20 text-indigo-800 dark:text-indigo-300",
+    on_hold:
+        "border-orange-500/40 bg-orange-500/20 text-orange-800 dark:text-orange-300",
     dropped: "border-red-500/40 bg-red-500/20 text-red-800 dark:text-red-300",
     watched:
         "border-purple-500/40 bg-purple-500/20 text-purple-800 dark:text-purple-300",

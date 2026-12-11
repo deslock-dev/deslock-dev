@@ -138,6 +138,46 @@ export default function ItemForm({
                 </div>
             </Card>
 
+            {config.sync && (
+                <Card>
+                    <div className="grid gap-4 p-6 md:grid-cols-2">
+                        <h3 className="text-lg font-semibold md:col-span-2">
+                            Synchronization ({config.sync === "steam" ? "Steam" : "MyAnimeList"})
+                        </h3>
+                        <Field
+                            label={config.sync === "steam" ? "Steam app id" : "MyAnimeList id"}
+                            hint="Links this item to its entry; filled in by the synchronization"
+                        >
+                            <input
+                                name="external_id"
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                maxLength={20}
+                                defaultValue={item?.external_id ?? ""}
+                                className={INPUT}
+                            />
+                        </Field>
+                        <div className="space-y-2 text-sm">
+                            <label className="flex items-center gap-2">
+                                <input type="checkbox" name="progress_locked" defaultChecked={item?.progress_locked ?? false} />
+                                Keep my progress (the synchronization never changes it)
+                            </label>
+                            {config.sync === "steam" && (
+                                <p className="text-muted text-xs">
+                                    Steam only knows play time: &quot;completed&quot; and &quot;dropped&quot; are always kept.
+                                </p>
+                            )}
+                            {item?.playtime_minutes != null && (
+                                <p className="text-muted">Play time: {Math.round(item.playtime_minutes / 60)} h</p>
+                            )}
+                            {item?.synced_at && (
+                                <p className="text-muted">Last change by the synchronization: {item.synced_at.slice(0, 10)}</p>
+                            )}
+                        </div>
+                    </div>
+                </Card>
+            )}
+
             <Card>
                 <div className="grid gap-4 p-6 md:grid-cols-2">
                     <h3 className="text-lg font-semibold">English</h3>
