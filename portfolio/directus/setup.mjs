@@ -288,7 +288,8 @@ async function main() {
     await ensureRole(ROLE_ADMIN, adminPolicy, { icon: "edit_note", description: "Edits the Deslock site" });
     const token = await ensureWebsiteUser(websiteRole);
 
-    if (!websitePolicy.startsWith("<")) await checkIsolation([websitePolicy, adminPolicy]);
+    // Also in a dry run: the other policies already exist, ours are skipped by id
+    await checkIsolation([websitePolicy, adminPolicy].filter((id) => !id.startsWith("<")));
 
     console.log(`\n${changes} change(s)${APPLY ? " applied" : " to apply"}.`);
     if (token) {
