@@ -20,9 +20,12 @@ import {
     FOLDER_NAME,
     GROUP,
     POLICY_ADMIN,
+    POLICY_SYNC,
     POLICY_WEBSITE,
     ROLE_ADMIN,
+    ROLE_SYNC,
     ROLE_WEBSITE,
+    SYNC_USER,
     WEBSITE_USER,
 } from "./schema.mjs";
 
@@ -31,10 +34,13 @@ if (args.has("--help") || args.has("-h")) {
     console.log("DIRECTUS_URL=... DIRECTUS_ADMIN_TOKEN=... node directus/setup.mjs [--apply] [--rotate-token] [--restrict-files]");
     console.log("  --restrict-files      other policies that read every file stop seeing the Deslock folder");
     console.log("  --admin-email <email> create the account used on /admin, with the Deslock admin role");
+    console.log("  --rotate-token        new token for the website user (DIRECTUS_WEBSITE_TOKEN)");
+    console.log("  --rotate-sync-token   new token for the sync user (DIRECTUS_SYNC_TOKEN)");
     process.exit(0);
 }
 const APPLY = args.has("--apply");
 const ROTATE_TOKEN = args.has("--rotate-token");
+const ROTATE_SYNC_TOKEN = args.has("--rotate-sync-token");
 const RESTRICT_FILES = args.has("--restrict-files");
 const argv = process.argv.slice(2);
 const ADMIN_EMAIL = argv.includes("--admin-email") ? argv[argv.indexOf("--admin-email") + 1] : null;
@@ -50,6 +56,8 @@ if (!TOKEN) {
 }
 
 const COLLECTION_NAMES = COLLECTIONS.map((c) => c.collection);
+/** Collections with a source field: the ones the synchronization writes. */
+const SYNC_COLLECTIONS = COLLECTIONS.filter((c) => c.fields.some((f) => f.field === "source")).map((c) => c.collection);
 const warnings = [];
 let changes = 0;
 
@@ -146,10 +154,20 @@ async function ensureCollections(folderId) {
                 fields: fields.map((field) => fieldPayload(field, folderId)),
             });
         } else {
-            const current = new Set((await get(`/fields/${collection}`)).map((f) => f.field));
+            const current = new Map((await get(`/fields/${collection}`)).map((f) => [f.field, f]));
             for (const field of fields) {
-                if (current.has(field.field)) continue;
-                await change(`field ${collection}.${field.field}`, "POST", `/fields/${collection}`, fieldPayload(field, folderId));
+                const existing = current.get(field.field);
+                if (!existing) {
+                    await change(`field ${collection}.${field.field}`, "POST", `/fields/${collection}`, fieldPayload(field, folderId));
+                    continue;
+                }
+                // New choices of a dropdown (e.g. a new progress value): only the options change
+                const wanted = field.meta?.options?.choices;
+                if (wanted && JSON.stringify(existing.meta?.options?.choices ?? null) !== JSON.stringify(wanted)) {
+                    await change(`field ${collection}.${field.field}: choices`, "PATCH", `/fields/${collection}/${field.field}`, {
+                        meta: { options: { ...existing.meta?.options, choices: wanted } },
+                    });
+                }
             }
         }
         for (const field of fields.filter((f) => f.file)) {
@@ -213,13 +231,14 @@ async function ensureRole(name, policyId, settings) {
     return role.id;
 }
 
-async function ensureWebsiteUser(roleId) {
-    const filter = { first_name: { _eq: WEBSITE_USER.first_name }, last_name: { _eq: WEBSITE_USER.last_name } };
+/** User of a static token (website, sync): the token is only shown when created or rotated. */
+async function ensureTokenUser(identity, roleId, rotate, label) {
+    const filter = { first_name: { _eq: identity.first_name }, last_name: { _eq: identity.last_name } };
     const [user] = roleId.startsWith("<") ? [] : await get(`/users${query({ ...filter, role: { _eq: roleId } })}`);
-    if (user && !ROTATE_TOKEN) return null;
+    if (user && !rotate) return null;
     const token = randomBytes(32).toString("base64url");
-    if (user) await change("website user: new token", "PATCH", `/users/${user.id}`, { token });
-    else await change("website user", "POST", "/users", { ...WEBSITE_USER, role: roleId, status: "active", token });
+    if (user) await change(`${label} user: new token`, "PATCH", `/users/${user.id}`, { token });
+    else await change(`${label} user`, "POST", "/users", { ...identity, role: roleId, status: "active", token });
     return APPLY ? token : null;
 }
 
@@ -336,24 +355,46 @@ async function main() {
         { collection: "directus_folders", action: "read", permissions: { id: { _eq: folderId } } },
     ]);
 
-    console.log("Roles and website user");
+    // Synchronization (Steam, MyAnimeList): creates and updates the synchronized
+    // categories and imports their covers, never deletes anything
+    const syncPolicy = await ensurePolicy(POLICY_SYNC, {
+        icon: "sync",
+        description: "Steam and MyAnimeList synchronization: create and update the synchronized Deslock collections, import covers into the Deslock folder.",
+        admin_access: false,
+        app_access: false,
+        enforce_tfa: false,
+    });
+    await syncPermissions(POLICY_SYNC, syncPolicy, [
+        ...SYNC_COLLECTIONS.flatMap((collection) =>
+            ["create", "read", "update"].map((action) => ({ collection, action })),
+        ),
+        { collection: "directus_files", action: "create", presets: { folder: folderId }, validation: inFolder },
+        { collection: "directus_files", action: "read", permissions: inFolder },
+    ]);
+
+    console.log("Roles and users");
     const websiteRole = await ensureRole(ROLE_WEBSITE, websitePolicy, {
         icon: "public",
         description: "Server of the Deslock site (static token)",
     });
     const adminRole = await ensureRole(ROLE_ADMIN, adminPolicy, { icon: "edit_note", description: "Edits the Deslock site" });
-    const token = await ensureWebsiteUser(websiteRole);
+    const syncRole = await ensureRole(ROLE_SYNC, syncPolicy, { icon: "sync", description: "Steam and MyAnimeList synchronization (static token)" });
+    const token = await ensureTokenUser(WEBSITE_USER, websiteRole, ROTATE_TOKEN, "website");
+    const syncToken = await ensureTokenUser(SYNC_USER, syncRole, ROTATE_SYNC_TOKEN, "sync");
     const adminPassword = ADMIN_EMAIL ? await ensureAdminUser(ADMIN_EMAIL, adminRole) : null;
 
     // Also in a dry run: the other policies already exist, ours are skipped by id
     await checkIsolation(
-        [websitePolicy, adminPolicy].filter((id) => !id.startsWith("<")),
+        [websitePolicy, adminPolicy, syncPolicy].filter((id) => !id.startsWith("<")),
         folderId,
     );
 
     console.log(`\n${changes} change(s)${APPLY ? " applied" : " to apply"}.`);
     if (token) {
         console.log("\nDIRECTUS_WEBSITE_TOKEN (shown once, store it as a secret now):\n" + token);
+    }
+    if (syncToken) {
+        console.log("\nDIRECTUS_SYNC_TOKEN (shown once, store it as a secret now):\n" + syncToken);
     }
     if (adminPassword) {
         console.log(

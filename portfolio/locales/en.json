@@ -45,12 +45,14 @@
         },
         "status": {
             "playing": "Playing",
+            "played": "Played",
             "watching": "Watching",
             "reading": "Reading",
             "completed": "Completed",
             "backlog": "Backlog",
             "plan_to_watch": "Plan to Watch",
             "plan_to_read": "Plan to Read",
+            "on_hold": "On Hold",
             "dropped": "Dropped",
             "watched": "Watched"
         },

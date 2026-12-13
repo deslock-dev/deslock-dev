@@ -13,7 +13,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Edit, Star, Trash2 } from "lucide-react";
+import { Edit, Lock, RefreshCw, Star, Trash2 } from "lucide-react";
 import { Card } from "@/components/card";
 import { CATEGORIES, type CategoryKey } from "@/util/collections-config";
 import type { ICollectionItem } from "@/types/directus/ICollectionItem";
@@ -95,6 +95,19 @@ export default function ItemsList({
                                 <span className={`rounded-full px-2 py-0.5 text-xs ${PUBLICATION_STYLE[item.status]}`}>
                                     {item.status}
                                 </span>
+                                {item.source && (
+                                    <span className="flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-xs text-sky-800 dark:text-sky-300">
+                                        <RefreshCw className="h-3 w-3" /> {item.source === "mal" ? "MAL" : "Steam"}
+                                    </span>
+                                )}
+                                {item.progress_locked && (
+                                    <span
+                                        className="flex items-center gap-1 rounded-full bg-gray-500/15 px-2 py-0.5 text-xs"
+                                        title="Progress is not changed by the sync"
+                                    >
+                                        <Lock className="h-3 w-3" /> locked
+                                    </span>
+                                )}
                             </div>
                             <p className="text-muted mt-1 text-sm">
                                 {item.progress.replaceAll("_", " ")}

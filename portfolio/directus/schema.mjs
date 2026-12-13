@@ -22,8 +22,12 @@ export const POLICY_WEBSITE = "Deslock website";
 export const POLICY_ADMIN = "Deslock admin";
 export const ROLE_WEBSITE = "Deslock website";
 export const ROLE_ADMIN = "Deslock admin";
+export const POLICY_SYNC = "Deslock sync";
+export const ROLE_SYNC = "Deslock sync";
 /** Read-only user whose static token is DIRECTUS_WEBSITE_TOKEN. */
 export const WEBSITE_USER = { first_name: "Deslock", last_name: "website" };
+/** User whose static token is DIRECTUS_SYNC_TOKEN (Steam and MyAnimeList synchronization). */
+export const SYNC_USER = { first_name: "Deslock", last_name: "sync" };
 
 // ---------------------------------------------------------------- field helpers
 
@@ -112,10 +116,10 @@ const tags = (field) => ({
     schema: {},
 });
 
-const bool = (field, defaultValue) => ({
+const bool = (field, defaultValue, note) => ({
     field,
     type: "boolean",
-    meta: { interface: "boolean", special: ["cast-boolean"], width: "half" },
+    meta: { interface: "boolean", special: ["cast-boolean"], width: "half", ...(note && { note }) },
     schema: { default_value: defaultValue },
 });
 
@@ -135,12 +139,43 @@ const file = (field, { required = false, image = true } = {}) => ({
  * `extras` its own fields: keep both in step with util/collections-config.ts.
  */
 export const CATEGORIES = {
-    video_games: { icon: "sports_esports", progress: ["playing", "completed", "backlog", "dropped"], extras: ["platform"] },
-    anime: { icon: "movie", progress: ["watching", "completed", "plan_to_watch", "dropped"], extras: ["episodes"] },
-    manga: { icon: "menu_book", progress: ["reading", "completed", "plan_to_read", "dropped"], extras: ["chapters"] },
+    video_games: {
+        icon: "sports_esports",
+        progress: ["playing", "played", "completed", "backlog", "dropped"],
+        extras: ["platform"],
+        sync: "steam",
+    },
+    anime: {
+        icon: "movie",
+        progress: ["watching", "completed", "on_hold", "plan_to_watch", "dropped"],
+        extras: ["episodes"],
+        sync: "mal",
+    },
+    manga: {
+        icon: "menu_book",
+        progress: ["reading", "completed", "on_hold", "plan_to_read", "dropped"],
+        extras: ["chapters"],
+        sync: "mal",
+    },
     series: { icon: "tv", progress: ["watching", "completed", "plan_to_watch", "dropped"], extras: ["seasons"] },
     films: { icon: "theaters", progress: ["watched", "plan_to_watch"], extras: ["director"] },
 };
+
+/** Fields of a synchronized category (util/sync of the site). */
+function syncFields(source) {
+    return [
+        select("source", [source], { note: "Filled in by the synchronization, or to link an item by hand" }),
+        string("external_id", { unique: true, note: source === "steam" ? "Steam app id" : "MyAnimeList id" }),
+        {
+            field: "synced_at",
+            type: "timestamp",
+            meta: { interface: "datetime", readonly: true, width: "half" },
+            schema: {},
+        },
+        bool("progress_locked", false, "The synchronization never changes the progress"),
+        ...(source === "steam" ? [integer("playtime_minutes", { min: 0, note: "Steam play time" })] : []),
+    ];
+}
 
 const EXTRA_FIELDS = {
     platform: () => string("platform", { note: "PC, PS5, Switch..." }),
@@ -150,7 +185,7 @@ const EXTRA_FIELDS = {
     director: () => string("director"),
 };
 
-function categoryCollection(key, { icon, progress, extras }) {
+function categoryCollection(key, { icon, progress, extras, sync }) {
     return {
         collection: `${PREFIX}_${key}`,
         meta: {
@@ -181,6 +216,7 @@ function categoryCollection(key, { icon, progress, extras }) {
             integer("top_rank", { min: 1, max: 5, note: "1 to 5: Top 5 of the About page" }),
             integer("release_year", { min: 1900, max: 2100 }),
             ...extras.map((extra) => EXTRA_FIELDS[extra]()),
+            ...(sync ? syncFields(sync) : []),
         ],
     };
 }

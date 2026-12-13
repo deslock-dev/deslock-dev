@@ -45,12 +45,14 @@
         },
         "status": {
             "playing": "En cours",
+            "played": "Joué",
             "watching": "En visionnage",
             "reading": "En lecture",
             "completed": "Terminé",
             "backlog": "À faire",
             "plan_to_watch": "À voir",
             "plan_to_read": "À lire",
+            "on_hold": "En pause",
             "dropped": "Abandonné",
             "watched": "Vu"
         },

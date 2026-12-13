@@ -54,6 +54,12 @@ Les fichiers uploadés dans le Directus local sont dans `backend/uploads/`. Pour
 | `DIRECTUS_URL` | `http://directus` | API Directus, jamais exposée publiquement : en cluster, Service `directus` du namespace (`k8s/cluster/directus-service.example.yaml`) |
 | `DIRECTUS_WEBSITE_TOKEN` | secret | Token de l'utilisateur Directus « website », en lecture seule |
 | `GOOGLE_SITE_VERIFICATION` | optionnel | Balise de la Search Console |
+| `DIRECTUS_SYNC_TOKEN` | secret, optionnel | Token de l'utilisateur Directus « sync » : écritures de la synchronisation Steam / MyAnimeList |
+| `SYNC_CRON_SECRET` | secret, optionnel | Bearer attendu par `POST /api/sync` (CronJob nocturne). Depuis `/admin`, la session suffit |
+| `STEAM_API_KEY`, `STEAM_ID` | secrets, optionnels | Bibliothèque Steam → jeux vidéo |
+| `MAL_CLIENT_ID`, `MAL_USERNAME` | secrets, optionnels | Listes MyAnimeList → anime et manga |
+
+Synchronisation : les nouvelles entrées arrivent en brouillon. Elle tient à jour la progression (sauf si « progression verrouillée » est cochée), la note MAL, les épisodes / chapitres, le temps de jeu Steam et la couverture quand il n'y en a pas. Elle ne touche jamais aux critiques, au Top 5, au statut de publication ni aux textes écrits à la main. Les entrées existantes sont reliées par identifiant, sinon par titre. `/api/sync?dryRun=1` liste ce qui changerait. Pour les tests : `STEAM_API_BASE`, `STEAM_CDN_BASE` et `MAL_API_BASE` pointent vers un faux serveur.
 
 Aucune variable `NEXT_PUBLIC_*` : la même image Docker sert en staging et en production.
 

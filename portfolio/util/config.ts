@@ -50,3 +50,22 @@ export function getDirectusToken(): string | undefined {
 export function isNoIndex(): boolean {
     return process.env.SITE_NOINDEX === "true";
 }
+
+/**
+ * Steam and MyAnimeList synchronization (util/sync). Each source is enabled
+ * only when all its settings are present.
+ */
+export function getSyncConfig(): {
+    token?: string;
+    cronSecret?: string;
+    steam?: { apiKey: string; steamId: string };
+    mal?: { clientId: string; username: string };
+} {
+    const env = process.env;
+    return {
+        token: env.DIRECTUS_SYNC_TOKEN || undefined,
+        cronSecret: env.SYNC_CRON_SECRET || undefined,
+        steam: env.STEAM_API_KEY && env.STEAM_ID ? { apiKey: env.STEAM_API_KEY, steamId: env.STEAM_ID } : undefined,
+        mal: env.MAL_CLIENT_ID && env.MAL_USERNAME ? { clientId: env.MAL_CLIENT_ID, username: env.MAL_USERNAME } : undefined,
+    };
+}

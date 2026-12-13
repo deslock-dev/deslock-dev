@@ -20,13 +20,14 @@ node directus/setup.mjs            # simulation : liste ce qui serait créé ou 
 node directus/setup.mjs --apply    # applique
 ```
 
-Le script peut être relancé : il ne crée que ce qui manque et remet les permissions de ses deux politiques à l'état attendu. Il crée :
+Le script peut être relancé : il ne crée que ce qui manque, met à jour la liste des choix des champs existants (nouveaux statuts) et remet les permissions de ses politiques à l'état attendu. Il crée :
 
 - le dossier de fichiers **Deslock** ;
 - le groupe `deslock_site` et les collections de `schema.mjs` (les champs manquants sont ajoutés aux collections existantes, rien n'est supprimé) ;
 - la politique **Deslock website**, sans accès à l'application : lecture des éléments `published` des collections `deslock_*` et des fichiers du dossier Deslock, rien d'autre ;
 - la politique **Deslock admin**, avec accès à l'application : création, lecture, modification et suppression dans les collections `deslock_*`. Les fichiers qu'elle envoie arrivent dans le dossier Deslock, et elle ne voit ni ne déplace aucun autre fichier ;
-- les rôles du même nom, et l'utilisateur « Deslock website » avec un token statique. Le token n'est affiché qu'une fois, à la création ou avec `--rotate-token` : c'est le secret `DIRECTUS_WEBSITE_TOKEN`.
+- la politique **Deslock sync**, sans accès à l'application, pour la synchronisation Steam / MyAnimeList : création, lecture et modification (jamais de suppression) dans les collections synchronisées (jeux vidéo, anime, manga), import de couvertures dans le dossier Deslock uniquement ;
+- les rôles du même nom, et les utilisateurs « Deslock website » et « Deslock sync » avec un token statique chacun. Un token n'est affiché qu'une fois, à la création ou avec `--rotate-token` (website) / `--rotate-sync-token` (sync) : ce sont les secrets `DIRECTUS_WEBSITE_TOKEN` et `DIRECTUS_SYNC_TOKEN`.
 
 Ensuite :
 
@@ -42,4 +43,5 @@ Sur un Directus 11.10.2 local avec une collection, un fichier et une politique d
 | Deslock website | Lit les éléments publiés (pas les brouillons) et les fichiers du dossier. Refusé (403) sur l'autre collection, l'autre fichier, `/users` et toute écriture |
 | Deslock admin | Gère les collections `deslock_*`. Ses envois arrivent dans le dossier Deslock, sortir un fichier du dossier est refusé (400), l'autre collection et l'autre fichier sont refusés (403) |
 | Autre site, après `--restrict-files` | Lit toujours ses fichiers à la racine et dans son dossier, plus aucun fichier du dossier Deslock (403) |
+| Deslock sync | Crée et modifie les éléments synchronisés, importe les couvertures dans le dossier Deslock. Refusé (403) sur la suppression, les autres collections et `/users`. Un import hors du dossier est refusé (validation) |
 | Site | Pages de catégories, page À propos et couvertures rendues. La couverture d'un fichier hors dossier répond 404 |

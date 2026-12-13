@@ -16,3 +16,13 @@ resources:
 images:
   - name: ghcr.io/deslock-dev/deslock-dev
     newTag: latest
+# The nightly sync writes to the shared staging Directus: run it by hand from
+# /admin instead (or remove this patch to enable it).
+patches:
+  - target:
+      kind: CronJob
+      name: deslock-sync
+    patch: |-
+      - op: add
+        path: /spec/suspend
+        value: true

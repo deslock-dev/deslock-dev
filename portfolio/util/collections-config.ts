@@ -19,6 +19,7 @@ export type CategoryKey = (typeof CATEGORY_KEYS)[number];
 /** Progress of an item (stored in the `progress` field of each collection). */
 export type Progress =
     | "playing"
+    | "played"
     | "watching"
     | "reading"
     | "watched"
@@ -26,7 +27,11 @@ export type Progress =
     | "backlog"
     | "plan_to_watch"
     | "plan_to_read"
+    | "on_hold"
     | "dropped";
+
+/** External list a category can be synchronized from (util/sync). */
+export type SyncSource = "steam" | "mal";
 
 /** Optional field shown on the card next to the title (platform, episodes...). */
 export type ExtraField = "platform" | "episodes" | "chapters" | "seasons" | "director";
@@ -46,6 +51,8 @@ export interface CategoryConfig {
     done: Progress[];
     /** Category-specific fields */
     extras: ExtraField[];
+    /** External list this category is synchronized from, if any */
+    sync?: SyncSource;
 }
 
 export const CATEGORIES: Record<CategoryKey, CategoryConfig> = {
@@ -54,30 +61,34 @@ export const CATEGORIES: Record<CategoryKey, CategoryConfig> = {
         slug: "video-games",
         collection: "deslock_video_games",
         icon: "🎮",
-        progress: ["playing", "completed", "backlog", "dropped"],
+        // "played": played at some point, neither finished nor dropped (Steam cannot tell)
+        progress: ["playing", "played", "completed", "backlog", "dropped"],
         current: ["playing"],
         done: ["completed"],
         extras: ["platform"],
+        sync: "steam",
     },
     anime: {
         key: "anime",
         slug: "anime",
         collection: "deslock_anime",
         icon: "🎬",
-        progress: ["watching", "completed", "plan_to_watch", "dropped"],
+        progress: ["watching", "completed", "on_hold", "plan_to_watch", "dropped"],
         current: ["watching"],
         done: ["completed"],
         extras: ["episodes"],
+        sync: "mal",
     },
     manga: {
         key: "manga",
         slug: "manga",
         collection: "deslock_manga",
         icon: "📖",
-        progress: ["reading", "completed", "plan_to_read", "dropped"],
+        progress: ["reading", "completed", "on_hold", "plan_to_read", "dropped"],
         current: ["reading"],
         done: ["completed"],
         extras: ["chapters"],
+        sync: "mal",
     },
     series: {
         key: "series",
@@ -124,6 +135,8 @@ export interface CollectionItem {
     chapters?: number | null;
     seasons?: number | null;
     director?: string | null;
+    /** Steam play time, in minutes */
+    playtimeMinutes?: number | null;
 }
 
 /** What the About page shows, computed from the collections. */
