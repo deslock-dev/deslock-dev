@@ -57,7 +57,7 @@ export default function TopFive({ topFive }: { topFive: CollectionsOverview["top
                             {index === 0 && (
                                 <Crown
                                     className="ml-auto h-5 w-5 text-yellow-500 dark:text-yellow-400"
-                                    aria-label="Top pick"
+                                    aria-label={t("about.content.top_five.top_pick")}
                                     role="img"
                                 />
                             )}

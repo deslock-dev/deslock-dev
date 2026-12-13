@@ -16,28 +16,17 @@
         }
     ],
     "common": {
-        "home": "Accueil",
-        "collections": "Collections",
         "about": "À propos",
         "contact": "Contact",
         "blog": "Blog",
         "gallery": "Galerie"
     },
     "collections": {
-        "title": "Collections",
-        "headline": "Mon Univers de Divertissement",
-        "description": "Tout ce que je joue, regarde et lis — suivi et noté.",
         "no_items": "Aucun élément trouvé.",
-        "featured": "En vedette",
-        "all_items": "Tous les éléments",
         "item": "élément",
         "items": "éléments",
-        "rating": "Note",
-        "note": "Avis",
         "filtered": "(filtrés)",
-        "completed_label": "terminés",
-        "across_categories": "dans 5 catégories",
-        "back_to_collections": "Retour aux Collections",
+        "show_more": "Voir plus ({count} restants)",
         "sort": {
             "default": "Ordre par défaut",
             "rating": "Mieux notés",
@@ -66,11 +55,11 @@
         "filters": {
             "search": "Rechercher",
             "search_placeholder": "Rechercher dans les collections...",
-            "category": "Catégorie",
-            "status": "Statut",
             "all": "Tous",
-            "reset": "Réinitialiser les filtres"
-        }
+            "reset": "Réinitialiser les filtres",
+            "clear_search": "Effacer la recherche"
+        },
+        "not_rated": "Pas encore noté"
     },
     "blog": {
         "description": "Réflexions sur les jeux, les animes et tout le reste",
@@ -85,7 +74,6 @@
         "noPosts": "Aucun média pour le moment. Revenez bientôt !"
     },
     "about": {
-        "title": "À propos de Deslock",
         "content": {
             "personnal_info": {
                 "myname": "Deslock",
@@ -121,7 +109,6 @@
                 "empty": "Rien en cours pour le moment."
             },
             "stats": {
-                "title": "Statistiques de Divertissement",
                 "labels": {
                     "video_games": "Jeux Terminés",
                     "anime": "Anime Vus",
@@ -132,7 +119,8 @@
             },
             "top_five": {
                 "title": "Top 5 de Tous les Temps",
-                "empty": "Pas encore de classement."
+                "empty": "Pas encore de classement.",
+                "top_pick": "Coup de cœur"
             },
             "platforms": {
                 "title": "Plateformes de Jeu",

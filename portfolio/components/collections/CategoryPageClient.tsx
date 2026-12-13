@@ -13,6 +13,9 @@ interface CategoryPageClientProps {
     items: CollectionItem[];
 }
 
+/** Items shown at first, and added by "Show more". */
+const PAGE_SIZE = 48;
+
 export default function CategoryPageClient({
     categoryKey,
     items,
@@ -24,6 +27,18 @@ export default function CategoryPageClient({
     const [sortBy, setSortBy] = useState<"default" | "rating" | "title">(
         "default",
     );
+    // A synced library has hundreds of items: they are shown a page at a time
+    const [limit, setLimit] = useState(PAGE_SIZE);
+    const [lastFilters, setLastFilters] = useState({ activeStatus, searchQuery, sortBy });
+    if (
+        lastFilters.activeStatus !== activeStatus ||
+        lastFilters.searchQuery !== searchQuery ||
+        lastFilters.sortBy !== sortBy
+    ) {
+        // Another filter or sort: back to the first page
+        setLastFilters({ activeStatus, searchQuery, sortBy });
+        setLimit(PAGE_SIZE);
+    }
 
     // Build status labels
     const statusLabels: Record<string, string> = {};
@@ -110,7 +125,7 @@ export default function CategoryPageClient({
                         <button
                             onClick={() => setSearchQuery("")}
                             className="absolute top-1/2 right-3 -translate-y-1/2 text-purple-700 hover:text-purple-800 dark:text-purple-400/50 dark:hover:text-purple-300"
-                            aria-label="Clear"
+                            aria-label={t("collections.filters.clear_search")}
                         >
                             <X className="h-4 w-4" />
                         </button>
@@ -193,13 +208,28 @@ export default function CategoryPageClient({
                 </div>
             ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {filteredItems.map((item) => (
+                    {filteredItems.slice(0, limit).map((item) => (
                         <CollectionCard
                             key={item.id}
                             item={item}
                             statusLabels={statusLabels}
                         />
                     ))}
+                </div>
+            )}
+
+            {filteredItems.length > limit && (
+                <div className="flex justify-center">
+                    <button
+                        type="button"
+                        onClick={() => setLimit((l) => l + PAGE_SIZE)}
+                        className="rounded-full border border-purple-500/30 bg-purple-900/10 px-6 py-2.5 text-sm font-medium text-purple-800 transition-all duration-300 hover:border-blue-500/50 hover:bg-purple-900/20 dark:text-purple-200"
+                    >
+                        {t("collections.show_more").replace(
+                            "{count}",
+                            String(filteredItems.length - limit),
+                        )}
+                    </button>
                 </div>
             )}
         </div>

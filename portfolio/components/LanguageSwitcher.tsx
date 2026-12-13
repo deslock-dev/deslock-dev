@@ -35,7 +35,6 @@ export const LanguageSwitcher = () => {
 
     const handleLanguageChange = (keys: any) => {
         const selectedKey = Array.from(keys)[0] as "fr" | "en";
-        console.log("Selected locale:", selectedKey);
         setLocale(selectedKey);
     };
 

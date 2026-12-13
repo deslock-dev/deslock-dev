@@ -1,15 +1,18 @@
 "use client";
 
+import { useTranslation } from "@/hooks/useTranslation";
+
 interface RatingStarsProps {
     rating: number | null;
     max?: number;
 }
 
 export default function RatingStars({ rating, max = 10 }: RatingStarsProps) {
+    const { t } = useTranslation();
     if (rating === null || rating === undefined) {
         return (
             <span className="text-xs text-purple-700 italic dark:text-purple-400/50">
-                Not rated
+                {t("collections.not_rated")}
             </span>
         );
     }
