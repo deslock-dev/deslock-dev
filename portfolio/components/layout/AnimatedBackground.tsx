@@ -79,7 +79,9 @@ const AnimatedBackground = memo(function AnimatedBackground({
         >
             {/* Particles effect - purple/blue themed */}
             <Particles
-                className="animate-fade-in absolute inset-0 -z-10"
+                // Fixed to the window: sized to the page, a long list (hundreds of
+                // games) made a canvas taller than browsers allow
+                className="animate-fade-in pointer-events-none fixed inset-0 -z-10"
                 quantity={75}
                 staticity={30}
                 color={isDark ? "139, 92, 246" : "99, 102, 241"}

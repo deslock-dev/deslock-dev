@@ -30,6 +30,9 @@ import React, { useRef, useEffect } from "react";
 import { useMousePosition } from "../util/mouse";
 import { IParticlesProps } from "@/types/IParticlesProps";
 
+/** Largest canvas side drawn, in device pixels. */
+const MAX_CANVAS_SIDE = 8192;
+
 export default function Particles({
     className = "",
     quantity = 30,
@@ -64,8 +67,9 @@ export default function Particles({
             context.current
         ) {
             circles.current.length = 0;
-            canvasSize.current.w = canvasContainerRef.current.offsetWidth;
-            canvasSize.current.h = canvasContainerRef.current.offsetHeight;
+            // Browsers refuse larger canvases (Firefox: 32767 px a side)
+            canvasSize.current.w = Math.min(canvasContainerRef.current.offsetWidth, MAX_CANVAS_SIDE / dpr);
+            canvasSize.current.h = Math.min(canvasContainerRef.current.offsetHeight, MAX_CANVAS_SIDE / dpr);
             canvasRef.current.width = canvasSize.current.w * dpr;
             canvasRef.current.height = canvasSize.current.h * dpr;
             canvasRef.current.style.width = `${canvasSize.current.w}px`;
