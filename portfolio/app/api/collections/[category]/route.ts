@@ -2,7 +2,8 @@
  * File Name: route.ts
  * Author: Deslock
  * Creation Date: 10/12/2026
- * Description: Create an item of a collection (signed-in admin only)
+ * Description: Create an item of a collection, or change several at once
+ *              (signed-in admin only)
  * Copyright (c) 2026 Deslock
  *
  */
@@ -13,8 +14,10 @@ import { getAuthToken } from "@/app/[locale]/(application)/admin/auth";
 import { isCategoryKey } from "@/util/collections-config";
 import {
     ValidationError,
+    adminBulkUpdate,
     adminCreateItem,
     directusError,
+    parseBulkEdit,
     parseItemForm,
     uploadCover,
 } from "@/util/collections-admin";
@@ -44,6 +47,32 @@ export async function POST(
         }
         const { status, message } = directusError(error);
         console.error(`[API/collections] create in ${category}: ${message}`);
+        return NextResponse.json({ error: message }, { status });
+    }
+}
+
+/** Same change on several items: { ids, status?, progress?, progress_locked?, platform?, rating?, add_genres?, ... } */
+export async function PATCH(
+    request: NextRequest,
+    { params }: { params: Promise<{ category: string }> },
+) {
+    const token = await getAuthToken();
+    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    const { category } = await params;
+    if (!isCategoryKey(category)) return NextResponse.json({ error: "Unknown category" }, { status: 404 });
+
+    try {
+        const edit = parseBulkEdit(category, await request.json().catch(() => null));
+        const updated = await adminBulkUpdate(category, edit, token);
+        revalidatePath("/", "layout");
+        return NextResponse.json({ success: true, updated });
+    } catch (error) {
+        if (error instanceof ValidationError) {
+            return NextResponse.json({ error: error.message }, { status: 400 });
+        }
+        const { status, message } = directusError(error);
+        console.error(`[API/collections] bulk update in ${category}: ${message}`);
         return NextResponse.json({ error: message }, { status });
     }
 }
