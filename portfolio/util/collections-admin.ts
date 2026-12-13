@@ -15,7 +15,6 @@ import {
     createDirectus,
     createItem,
     deleteItem,
-    readItem,
     readItems,
     rest,
     staticToken,
@@ -23,6 +22,7 @@ import {
     uploadFiles,
 } from "@directus/sdk";
 import { getDirectusUrl } from "@/util/config";
+import { uncachedFilter } from "@/util/directus-fresh";
 import { CATEGORIES, type CategoryKey, type ExtraField } from "@/util/collections-config";
 import type { ICollectionItem } from "@/types/directus/ICollectionItem";
 
@@ -48,6 +48,8 @@ export async function adminListItems(category: CategoryKey, token: string): Prom
             fields: ["*"],
             sort: ["sort", "title"],
             limit: -1,
+            // Fresh after an edit or a synchronization (Directus cache)
+            filter: uncachedFilter() as never,
         }),
     );
     return rows as unknown as AdminCollectionItem[];
@@ -59,8 +61,15 @@ export async function adminReadItem(
     token: string,
 ): Promise<AdminCollectionItem | null> {
     try {
-        const row = await client(token).request(readItem(collectionOf(category), id, { fields: ["*"] }));
-        return row as unknown as AdminCollectionItem;
+        // A list filtered on the id rather than /items/:id, whose cache key cannot vary
+        const [row] = await client(token).request(
+            readItems(collectionOf(category), {
+                fields: ["*"],
+                filter: uncachedFilter({ id: { _eq: id } }) as never,
+                limit: 1,
+            }),
+        );
+        return (row as unknown as AdminCollectionItem) ?? null;
     } catch {
         return null;
     }

@@ -22,6 +22,7 @@ import {
     updateItem,
 } from "@directus/sdk";
 import { getDirectusUrl, getSyncConfig } from "@/util/config";
+import { uncachedFilter } from "@/util/directus-fresh";
 import {
     CATEGORIES,
     type CategoryKey,
@@ -127,7 +128,12 @@ async function syncCategory(
     };
 
     const items = (await client.request(
-        readItems(config.collection as never, { fields: ["*"], limit: -1 }),
+        readItems(config.collection as never, {
+            fields: ["*"],
+            limit: -1,
+            // Never the cached list: it would miss the items created by the last run
+            filter: uncachedFilter() as never,
+        }),
     )) as unknown as ICollectionItem[];
     const matches = matchEntries(entries, items);
     const now = new Date().toISOString();
