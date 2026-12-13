@@ -19,9 +19,11 @@ import {
     rest,
     staticToken,
     updateItem,
+    updateItems,
     uploadFiles,
 } from "@directus/sdk";
 import { getDirectusUrl } from "@/util/config";
+import { isDirectusId } from "@/util/directus-asset";
 import { uncachedFilter } from "@/util/directus-fresh";
 import { CATEGORIES, type CategoryKey, type ExtraField } from "@/util/collections-config";
 import type { ICollectionItem } from "@/types/directus/ICollectionItem";
@@ -193,6 +195,192 @@ export async function adminUpdateItem(
 
 export async function adminDeleteItem(category: CategoryKey, id: string, token: string) {
     return client(token).request(deleteItem(collectionOf(category), id));
+}
+
+/** Most items one bulk edit may change (a whole Steam library fits). */
+export const BULK_MAX_ITEMS = 2000;
+
+/** Genres to add to and remove from every selected item. */
+export interface GenreChange {
+    add: string[];
+    remove: string[];
+}
+
+/** Same change applied to several items of a category. */
+export interface BulkEdit {
+    ids: string[];
+    /** Fields set to the same value on every item */
+    set: Partial<ICollectionItem>;
+    genres: GenreChange;
+    genresFr: GenreChange;
+}
+
+function genreList(value: unknown, name: string): string[] {
+    if (value == null || value === "") return [];
+    const list = typeof value === "string" ? value.split(",") : value;
+    if (!Array.isArray(list) || list.some((g) => typeof g !== "string"))
+        throw new ValidationError(`${name}: list of genres`);
+    const genres = (list as string[]).map((g) => g.trim()).filter(Boolean);
+    if (genres.some((g) => g.length > 100))
+        throw new ValidationError(`${name}: genre too long`);
+    return [...new Set(genres)].slice(0, 20);
+}
+
+/**
+ * JSON body of a bulk edit -> what to change. Only the fields that make sense
+ * for several items at once are accepted, each checked like in the item form.
+ */
+export function parseBulkEdit(category: CategoryKey, body: unknown): BulkEdit {
+    const config = CATEGORIES[category];
+    const input = (body ?? {}) as Record<string, unknown>;
+
+    const ids = input.ids;
+    if (!Array.isArray(ids) || ids.length === 0)
+        throw new ValidationError("select at least one item");
+    if (ids.length > BULK_MAX_ITEMS)
+        throw new ValidationError(`${BULK_MAX_ITEMS} items at most per change`);
+    if (!ids.every(isDirectusId)) throw new ValidationError("invalid item id");
+
+    const set: Partial<ICollectionItem> = {};
+    if (input.status != null) {
+        if (
+            !(PUBLICATION as readonly string[]).includes(input.status as string)
+        )
+            throw new ValidationError("invalid status");
+        set.status = input.status as ICollectionItem["status"];
+    }
+    if (input.progress != null) {
+        if (!(config.progress as unknown[]).includes(input.progress)) {
+            throw new ValidationError(
+                `progress must be one of: ${config.progress.join(", ")}`,
+            );
+        }
+        set.progress = input.progress as ICollectionItem["progress"];
+    }
+    if (input.progress_locked != null) {
+        if (!config.sync)
+            throw new ValidationError("this category is not synchronized");
+        if (typeof input.progress_locked !== "boolean")
+            throw new ValidationError("progress_locked must be true or false");
+        set.progress_locked = input.progress_locked;
+    }
+    if (input.platform != null) {
+        if (!config.extras.includes("platform"))
+            throw new ValidationError("this category has no platform");
+        if (typeof input.platform !== "string" || input.platform.length > 200)
+            throw new ValidationError("invalid platform");
+        set.platform = input.platform.trim() || null;
+    }
+    if (input.rating !== undefined) {
+        const rating = input.rating;
+        if (
+            rating !== null &&
+            (!Number.isInteger(rating) ||
+                (rating as number) < 0 ||
+                (rating as number) > 10)
+        ) {
+            throw new ValidationError(
+                "rating must be a whole number between 0 and 10",
+            );
+        }
+        set.rating = rating as number | null;
+    }
+
+    const edit: BulkEdit = {
+        ids: [...new Set(ids as string[])],
+        set,
+        genres: {
+            add: genreList(input.add_genres, "add_genres"),
+            remove: genreList(input.remove_genres, "remove_genres"),
+        },
+        genresFr: {
+            add: genreList(input.add_genres_fr, "add_genres_fr"),
+            remove: genreList(input.remove_genres_fr, "remove_genres_fr"),
+        },
+    };
+    const genreChanges = [edit.genres, edit.genresFr].some(
+        (g) => g.add.length || g.remove.length,
+    );
+    if (Object.keys(set).length === 0 && !genreChanges)
+        throw new ValidationError("nothing to change");
+    return edit;
+}
+
+/** Genres of an item after the change: case-insensitive, no duplicates, 20 at most (a genre both added and removed is added). */
+export function applyGenreChange(
+    current: string[] | null | undefined,
+    change: GenreChange,
+): string[] {
+    const added = new Set(change.add.map((g) => g.toLowerCase()));
+    const removed = new Set(
+        change.remove.map((g) => g.toLowerCase()).filter((g) => !added.has(g)),
+    );
+    const result: string[] = [];
+    for (const genre of [...(current ?? []), ...change.add]) {
+        const key = genre.toLowerCase();
+        if (!removed.has(key) && !result.some((g) => g.toLowerCase() === key))
+            result.push(genre);
+    }
+    return result.slice(0, 20);
+}
+
+const BULK_CHUNK = 100;
+
+/** Applies a bulk edit: one request per 100 items, or per item when genres change. */
+export async function adminBulkUpdate(
+    category: CategoryKey,
+    edit: BulkEdit,
+    token: string,
+): Promise<number> {
+    const api = client(token);
+    const collection = collectionOf(category);
+    const genreChanges = [edit.genres, edit.genresFr].some(
+        (g) => g.add.length || g.remove.length,
+    );
+    let updated = 0;
+
+    for (let start = 0; start < edit.ids.length; start += BULK_CHUNK) {
+        const chunk = edit.ids.slice(start, start + BULK_CHUNK);
+        if (!genreChanges) {
+            await api.request(
+                updateItems(collection, chunk, edit.set as never),
+            );
+            updated += chunk.length;
+            continue;
+        }
+        // Each item keeps its own genres: read them (never from the cache), then update one by one
+        const rows = (await api.request(
+            readItems(collection, {
+                fields: ["id", "genres", "genres_fr"],
+                filter: uncachedFilter({ id: { _in: chunk } }) as never,
+                limit: chunk.length,
+            }),
+        )) as unknown as Pick<ICollectionItem, "id" | "genres" | "genres_fr">[];
+        for (let i = 0; i < rows.length; i += 6) {
+            await Promise.all(
+                rows.slice(i, i + 6).map((row) => {
+                    const data: Partial<ICollectionItem> = { ...edit.set };
+                    if (edit.genres.add.length || edit.genres.remove.length) {
+                        data.genres = applyGenreChange(row.genres, edit.genres);
+                    }
+                    if (
+                        edit.genresFr.add.length ||
+                        edit.genresFr.remove.length
+                    ) {
+                        data.genres_fr = applyGenreChange(
+                            row.genres_fr,
+                            edit.genresFr,
+                        );
+                    }
+                    return api.request(
+                        updateItem(collection, row.id, data as never),
+                    );
+                }),
+            );
+        }
+        updated += rows.length;
+    }
+    return updated;
 }
 
 /** Status code and message of a Directus error, without its full body. */
