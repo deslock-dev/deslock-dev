@@ -8,6 +8,7 @@
  */
 
 import Link from "next/link";
+import CategoryIcon from "@/components/collections/CategoryIcon";
 import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from "@/util/collections-config";
 
 export const CATEGORY_LABELS: Record<CategoryKey, string> = {
@@ -25,13 +26,14 @@ export default function CategoryTabs({ locale, active }: { locale: string; activ
                 <Link
                     key={key}
                     href={`/${locale}/admin/collections/${CATEGORIES[key].slug}`}
-                    className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                    className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                         key === active
                             ? "bg-primary text-white"
                             : "border-default-200 bg-default-100 text-foreground/80 hover:bg-default-200 border"
                     }`}
                 >
-                    {CATEGORIES[key].icon} {CATEGORY_LABELS[key]}
+                    <CategoryIcon category={key} />
+                    {CATEGORY_LABELS[key]}
                 </Link>
             ))}
         </div>

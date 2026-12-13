@@ -16,28 +16,17 @@
         }
     ],
     "common": {
-        "home": "Home",
-        "collections": "Collections",
         "about": "About",
         "contact": "Contact",
         "blog": "Blog",
         "gallery": "Gallery"
     },
     "collections": {
-        "title": "Collections",
-        "headline": "My Entertainment Universe",
-        "description": "Everything I'm playing, watching, and reading — tracked and rated.",
         "no_items": "No items found.",
-        "featured": "Featured",
-        "all_items": "All Items",
         "item": "item",
         "items": "items",
-        "rating": "Rating",
-        "note": "Note",
         "filtered": "(filtered)",
-        "completed_label": "completed",
-        "across_categories": "across 5 categories",
-        "back_to_collections": "Back to Collections",
+        "show_more": "Show more ({count} left)",
         "sort": {
             "default": "Default order",
             "rating": "Highest rated",
@@ -66,11 +55,11 @@
         "filters": {
             "search": "Search",
             "search_placeholder": "Search collections...",
-            "category": "Category",
-            "status": "Status",
             "all": "All",
-            "reset": "Reset Filters"
-        }
+            "reset": "Reset Filters",
+            "clear_search": "Clear the search"
+        },
+        "not_rated": "Not rated yet"
     },
     "blog": {
         "description": "Thoughts on games, anime, and everything in between",
@@ -85,7 +74,6 @@
         "noPosts": "No media yet. Check back soon!"
     },
     "about": {
-        "title": "About Deslock",
         "content": {
             "personnal_info": {
                 "myname": "Deslock",
@@ -121,7 +109,6 @@
                 "empty": "Nothing in progress right now."
             },
             "stats": {
-                "title": "Entertainment Stats",
                 "labels": {
                     "video_games": "Games Completed",
                     "anime": "Anime Watched",
@@ -132,7 +119,8 @@
             },
             "top_five": {
                 "title": "Top 5 All-Time",
-                "empty": "No ranking yet."
+                "empty": "No ranking yet.",
+                "top_pick": "Top pick"
             },
             "platforms": {
                 "title": "Gaming Platforms",
@@ -196,13 +184,12 @@
         "navigationLabel": "Main navigation",
         "navigateTo": "Go to the {page} page",
         "tagline": "Unlock Your Next Adventure",
-        "sparkle": "sparkles",
         "nav": {
-            "games": "🎮 Games",
-            "anime": "🎬 Anime",
-            "manga": "📖 Manga",
-            "series": "📺 Series",
-            "films": "🎥 Films"
+            "games": "Games",
+            "anime": "Anime",
+            "manga": "Manga",
+            "series": "Series",
+            "films": "Films"
         }
     }
 }

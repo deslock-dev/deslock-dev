@@ -89,7 +89,7 @@ export default async function Image() {
                             marginTop: "20px",
                         }}
                     >
-                        🎮 Video Games • 🎬 Anime • 📖 Manga • 📺 Series • 🎥 Films
+                        Video Games • Anime • Manga • Series • Films
                     </div>
                 </div>
                 <div

@@ -42,7 +42,6 @@ export interface CategoryConfig {
     slug: string;
     /** Directus collection */
     collection: string;
-    icon: string;
     /** Progress values offered for this category, in display order */
     progress: Progress[];
     /** "In progress" values, listed in the About page (Currently) */
@@ -60,7 +59,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryConfig> = {
         key: "video_games",
         slug: "video-games",
         collection: "deslock_video_games",
-        icon: "🎮",
         // "played": played at some point, neither finished nor dropped (Steam cannot tell)
         progress: ["playing", "played", "completed", "backlog", "dropped"],
         current: ["playing"],
@@ -72,7 +70,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryConfig> = {
         key: "anime",
         slug: "anime",
         collection: "deslock_anime",
-        icon: "🎬",
         progress: ["watching", "completed", "on_hold", "plan_to_watch", "dropped"],
         current: ["watching"],
         done: ["completed"],
@@ -83,7 +80,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryConfig> = {
         key: "manga",
         slug: "manga",
         collection: "deslock_manga",
-        icon: "📖",
         progress: ["reading", "completed", "on_hold", "plan_to_read", "dropped"],
         current: ["reading"],
         done: ["completed"],
@@ -94,7 +90,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryConfig> = {
         key: "series",
         slug: "series",
         collection: "deslock_series",
-        icon: "📺",
         progress: ["watching", "completed", "plan_to_watch", "dropped"],
         current: ["watching"],
         done: ["completed"],
@@ -104,7 +99,6 @@ export const CATEGORIES: Record<CategoryKey, CategoryConfig> = {
         key: "films",
         slug: "films",
         collection: "deslock_films",
-        icon: "🎥",
         progress: ["watched", "plan_to_watch"],
         current: [],
         done: ["watched"],

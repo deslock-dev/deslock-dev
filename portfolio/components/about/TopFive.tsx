@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { Crown } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
-import { CATEGORIES, CATEGORY_KEYS, type CollectionsOverview } from "@/util/collections-config";
+import CategoryIcon from "@/components/collections/CategoryIcon";
+import { CATEGORY_KEYS, type CollectionsOverview } from "@/util/collections-config";
 
 export default function TopFive({ topFive }: { topFive: CollectionsOverview["topFive"] }) {
     const { t } = useTranslation();
     // Only the categories that have a ranking
     const categories = CATEGORY_KEYS.filter((key) => topFive[key]?.length).map((key) => ({
         key,
-        icon: CATEGORIES[key].icon,
         category: t(`collections.category.${key}` as any),
         items: topFive[key],
     }));
@@ -33,7 +34,7 @@ export default function TopFive({ topFive }: { topFive: CollectionsOverview["top
                                 : "border border-purple-500/20 bg-purple-900/10 text-purple-800 hover:border-blue-500/40 hover:text-purple-900 dark:text-purple-300/80 dark:hover:text-purple-200"
                         }`}
                     >
-                        <span className="mr-1">{cat.icon}</span>
+                        <CategoryIcon category={cat.key} className="mr-1.5 inline h-4 w-4 align-[-2px]" />
                         {cat.category}
                     </button>
                 ))}
@@ -54,12 +55,11 @@ export default function TopFive({ topFive }: { topFive: CollectionsOverview["top
                                 {item.title}
                             </span>
                             {index === 0 && (
-                                <span
-                                    className="ml-auto text-yellow-400"
-                                    title="Top pick"
-                                >
-                                    👑
-                                </span>
+                                <Crown
+                                    className="ml-auto h-5 w-5 text-yellow-500 dark:text-yellow-400"
+                                    aria-label={t("about.content.top_five.top_pick")}
+                                    role="img"
+                                />
                             )}
                         </div>
                     ),
