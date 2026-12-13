@@ -196,13 +196,12 @@
         "navigationLabel": "Navigation principale",
         "navigateTo": "Aller à la page {page}",
         "tagline": "Débloquez votre prochaine aventure",
-        "sparkle": "étincelles",
         "nav": {
-            "games": "🎮 Jeux",
-            "anime": "🎬 Animes",
-            "manga": "📖 Mangas",
-            "series": "📺 Séries",
-            "films": "🎥 Films"
+            "games": "Jeux",
+            "anime": "Animes",
+            "manga": "Mangas",
+            "series": "Séries",
+            "films": "Films"
         }
     }
 }

@@ -30,6 +30,8 @@
 import React from "react";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation";
+import CategoryIcon from "@/components/collections/CategoryIcon";
+import type { CategoryKey } from "@/util/collections-config";
 
 export default function HomeClient() {
     const { t, locale } = useTranslation();
@@ -45,12 +47,12 @@ export default function HomeClient() {
         { name: t("common.contact"), href: `/${locale}/contact` },
     ];
 
-    const categories = [
-        t("home.nav.games"),
-        t("home.nav.anime"),
-        t("home.nav.manga"),
-        t("home.nav.series"),
-        t("home.nav.films"),
+    const categories: { key: CategoryKey; label: string }[] = [
+        { key: "video_games", label: t("home.nav.games") },
+        { key: "anime", label: t("home.nav.anime") },
+        { key: "manga", label: t("home.nav.manga") },
+        { key: "series", label: t("home.nav.series") },
+        { key: "films", label: t("home.nav.films") },
     ];
 
     return (
@@ -109,14 +111,11 @@ export default function HomeClient() {
             {/* Subtitle */}
             <div className="animate-fade-in my-16 text-center">
                 <h2 className="neon-text text-primary-700 text-sm dark:text-purple-200/80">
-                    {t("home.tagline")}{" "}
-                    <span role="img" aria-label={t("home.sparkle")}>
-                        ✨
-                    </span>
+                    {t("home.tagline")}
                 </h2>
                 <p className="text-muted mt-4 flex flex-wrap items-center justify-center gap-3 text-xs">
-                    {categories.map((label, i) => (
-                        <React.Fragment key={label}>
+                    {categories.map(({ key, label }, i) => (
+                        <React.Fragment key={key}>
                             {i > 0 && (
                                 <span
                                     className="text-blue-500/50"
@@ -125,7 +124,10 @@ export default function HomeClient() {
                                     |
                                 </span>
                             )}
-                            <span>{label}</span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <CategoryIcon category={key} className="h-3.5 w-3.5" />
+                                {label}
+                            </span>
                         </React.Fragment>
                     ))}
                 </p>

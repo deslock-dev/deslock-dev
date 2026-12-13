@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslation } from "@/hooks/useTranslation";
-import { CATEGORIES, type CollectionsOverview } from "@/util/collections-config";
+import CategoryIcon from "@/components/collections/CategoryIcon";
+import type { CollectionsOverview } from "@/util/collections-config";
 
 export default function CurrentStatus({ items }: { items: CollectionsOverview["current"] }) {
     const { t } = useTranslation();
@@ -17,13 +18,11 @@ export default function CurrentStatus({ items }: { items: CollectionsOverview["c
                     key={`${item.category}-${item.id}`}
                     className="flex items-center gap-3 rounded-lg border border-purple-500/20 bg-purple-900/10 p-3 transition-all duration-300 hover:border-blue-500/40 hover:bg-purple-900/20 dark:border-purple-400/20 dark:bg-purple-950/30"
                 >
-                    <span
-                        className="text-2xl"
-                        role="img"
-                        aria-label={t(`collections.category.${item.category}` as any)}
-                    >
-                        {CATEGORIES[item.category].icon}
-                    </span>
+                    <CategoryIcon
+                        category={item.category}
+                        className="h-6 w-6 shrink-0 text-purple-600 dark:text-purple-300"
+                        label={t(`collections.category.${item.category}` as any)}
+                    />
                     <div className="flex-1">
                         <div className="flex items-center gap-2">
                             <span className="font-semibold text-purple-900 dark:text-purple-200">

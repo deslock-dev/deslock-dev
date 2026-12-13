@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import CategoryIcon from "@/components/collections/CategoryIcon";
 import CollectionCard from "@/components/collections/CollectionCard";
 import { CATEGORIES, type CategoryKey, type CollectionItem } from "@/util/collections-config";
 
@@ -16,7 +18,7 @@ export default function CategoryPageClient({
     items,
 }: CategoryPageClientProps) {
     const { t } = useTranslation();
-    const { icon, progress: relevantStatuses } = CATEGORIES[categoryKey];
+    const { progress: relevantStatuses } = CATEGORIES[categoryKey];
     const [activeStatus, setActiveStatus] = useState("all");
     const [searchQuery, setSearchQuery] = useState("");
     const [sortBy, setSortBy] = useState<"default" | "rating" | "title">(
@@ -76,7 +78,9 @@ export default function CategoryPageClient({
         <div className="space-y-8">
             {/* Header */}
             <div className="flex items-center gap-4">
-                <span className="text-5xl">{icon}</span>
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-purple-500/20 bg-purple-900/10 dark:border-purple-400/20 dark:bg-purple-950/30">
+                    <CategoryIcon category={categoryKey} className="h-7 w-7 text-purple-600 dark:text-purple-300" />
+                </span>
                 <div>
                     <h1 className="font-display bg-linear-to-r from-purple-600 via-purple-600 to-blue-600 bg-clip-text text-3xl font-bold text-transparent md:text-4xl dark:from-purple-300 dark:via-purple-400 dark:to-blue-400">
                         {categoryName}
@@ -106,8 +110,9 @@ export default function CategoryPageClient({
                         <button
                             onClick={() => setSearchQuery("")}
                             className="absolute top-1/2 right-3 -translate-y-1/2 text-purple-700 hover:text-purple-800 dark:text-purple-400/50 dark:hover:text-purple-300"
+                            aria-label="Clear"
                         >
-                            ✕
+                            <X className="h-4 w-4" />
                         </button>
                     )}
                 </div>

@@ -196,13 +196,12 @@
         "navigationLabel": "Main navigation",
         "navigateTo": "Go to the {page} page",
         "tagline": "Unlock Your Next Adventure",
-        "sparkle": "sparkles",
         "nav": {
-            "games": "🎮 Games",
-            "anime": "🎬 Anime",
-            "manga": "📖 Manga",
-            "series": "📺 Series",
-            "films": "🎥 Films"
+            "games": "Games",
+            "anime": "Anime",
+            "manga": "Manga",
+            "series": "Series",
+            "films": "Films"
         }
     }
 }
